@@ -1,0 +1,6 @@
+{
+  "name": "Student Result Analysis System",
+  "description": "A student marks management system with teacher/student role-based authentication, batch analytics, Chart.js visualizations, merit rankings, and printable marksheets with LocalStorage persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

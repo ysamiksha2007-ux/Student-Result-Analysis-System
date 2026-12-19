@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account profile for Teachers and Students.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication user UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified lowercase user email address.",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the teacher or student.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["teacher", "student"],
+          "description": "Assigned system role."
+        },
+        "rollNo": {
+          "type": "string",
+          "description": "Student roll number (for student accounts).",
+          "maxLength": 64
+        },
+        "department": {
+          "type": "string",
+          "description": "Academic department (for teacher accounts).",
+          "maxLength": 120
+        },
+        "className": {
+          "type": "string",
+          "description": "Course or class name (for student accounts).",
+          "maxLength": 120
+        },
+        "semester": {
+          "type": "string",
+          "description": "Current academic semester.",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was last updated."
+        }
+      },
+      "required": ["uid", "email", "name", "role", "createdAt", "updatedAt"]
+    },
+    "AuthorizedTeacher": {
+      "title": "AuthorizedTeacher",
+      "description": "Admin-approved faculty email allowlist entry permitting teacher role registration.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Authorized teacher lowercase email.",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "description": "Teacher display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "department": {
+          "type": "string",
+          "description": "Faculty department.",
+          "maxLength": 120
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "Admin UID who authorized this teacher.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when authorized."
+        }
+      },
+      "required": ["email", "name", "addedBy", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Primary administrator privilege marker keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "StudentResult": {
+      "title": "StudentResult",
+      "description": "Academic result record and marksheet for a student.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique record identifier.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rollNo": {
+          "type": "string",
+          "description": "Student roll or registration number.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the student.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studentEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Lowercase email linking the result to the student's login account.",
+          "maxLength": 200
+        },
+        "studentUid": {
+          "type": "string",
+          "description": "Optional Firebase Auth UID of the student.",
+          "maxLength": 128
+        },
+        "className": {
+          "type": "string",
+          "description": "Course or program name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "academicYear": {
+          "type": "string",
+          "description": "Academic year (e.g., Year 3).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "semester": {
+          "type": "string",
+          "description": "Academic semester (e.g., Semester 5).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "subjects": {
+          "type": "array",
+          "description": "List of evaluated subjects and marks (1 to 15 items)."
+        },
+        "totalMarks": {
+          "type": "number",
+          "description": "Aggregate obtained marks."
+        },
+        "maxMarks": {
+          "type": "number",
+          "description": "Aggregate maximum marks."
+        },
+        "percentage": {
+          "type": "number",
+          "description": "Calculated overall percentage."
+        },
+        "grade": {
+          "type": "string",
+          "enum": ["A+", "A", "B+", "B", "C", "D", "Fail"],
+          "description": "Overall letter grade."
+        },
+        "result": {
+          "type": "string",
+          "enum": ["Pass", "Fail"],
+          "description": "Final pass or fail status."
+        },
+        "dateAdded": {
+          "type": "string",
+          "description": "Formatted date string.",
+          "maxLength": 40
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the teacher who created the record.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "rollNo",
+        "name",
+        "studentEmail",
+        "className",
+        "academicYear",
+        "semester",
+        "subjects",
+        "totalMarks",
+        "maxMarks",
+        "percentage",
+        "grade",
+        "result",
+        "dateAdded",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles keyed by Firebase Auth UID."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator registry keyed by Firebase Auth UID."
+    },
+    "/authorized_teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/AuthorizedTeacher" },
+      "description": "Authorized faculty email allowlist keyed by sanitized email ID."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentResult" },
+      "description": "Student result records and marksheets."
+    }
+  }
+}

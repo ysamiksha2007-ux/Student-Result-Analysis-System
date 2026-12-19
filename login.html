@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login &amp; Sign Up - Student Result Analysis System</title>
+  <meta name="description" content="Sign in or sign up to the Student Result Analysis System using Google Auth or Email and Password." />
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .auth-shell {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(15, 23, 42, 0.04) 0%, transparent 45%);
+    }
+    .auth-card {
+      max-width: 560px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -6px rgba(15, 23, 42, 0.04) !important;
+      background: #ffffff;
+    }
+    .auth-brand-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background-color: #0f172a;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .role-select-btn {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      background-color: #ffffff;
+    }
+    .role-select-btn:hover {
+      border-color: #94a3b8;
+      background-color: #f8fafc;
+    }
+    .role-select-btn.active {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+    }
+    .role-select-btn.active.role-student {
+      border-color: #0f172a;
+      background-color: #f1f5f9;
+    }
+    .segmented-tabs {
+      background-color: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .segmented-tabs .nav-link {
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: 7px;
+      padding: 0.5rem 1rem;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .segmented-tabs .nav-link.active {
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .btn-google {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+    }
+    .btn-google:hover {
+      background-color: #f8fafc;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    .divider-text {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .divider-text::before,
+    .divider-text::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .divider-text:not(:empty)::before {
+      margin-right: 0.75em;
+    }
+    .divider-text:not(:empty)::after {
+      margin-left: 0.75em;
+    }
+    .portal-switch-banner {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="auth-shell d-flex flex-column min-vh-100 justify-content-center py-4 py-md-5">
+
+  <div class="container my-auto">
+    <!-- Brand / Portal Header -->
+    <div class="text-center mb-4">
+      <div class="auth-brand-mark mb-3">
+        <i class="bi bi-mortarboard-fill"></i>
+      </div>
+      <h2 class="fw-bold text-dark mb-1">Student Result Analysis System</h2>
+      <p class="text-muted small mb-0">Academic Examination Portal &middot; Google Auth &amp; Email Sign-In</p>
+    </div>
+
+    <!-- Alert Container -->
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+        <div id="alert-container"></div>
+      </div>
+    </div>
+
+    <!-- Main Auth Card Container -->
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+
+        <!-- CARD A: Already Signed In & Verified Switch Card -->
+        <div id="alreadySignedInCard" class="card auth-card mx-auto overflow-hidden d-none mb-4">
+          <div class="card-body p-4 p-md-5 text-center">
+            <div class="stat-icon-wrapper bg-success-subtle text-success mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.5rem;">
+              <i class="bi bi-person-check-fill"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-1" id="signedInGreeting">Signed In</h4>
+            <p class="text-muted small mb-3" id="signedInDetails">You are currently authenticated.</p>
+            <div id="signedInRoleMismatchNotice" class="alert alert-info small text-start d-none mb-3"></div>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+              <a href="index.html" class="btn btn-primary fw-semibold px-4">
+                <i class="bi bi-house-door"></i>Go to Dashboard
+              </a>
+              <button type="button" id="btnSwitchPortalFromLogin" class="btn btn-outline-primary fw-semibold px-3">
+                <i class="bi bi-arrow-left-right"></i>Switch Portal
+              </button>
+              <button type="button" id="btnSignOutFromLogin" class="btn btn-outline-secondary fw-semibold px-3">
+                <i class="bi bi-box-arrow-right"></i>Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD B: Pending Email Verification Card -->
+        <div id="verificationCard" class="card auth-card mx-auto overflow-hidden d-none mb-4">
+          <div class="card-body p-4 p-md-5 text-center">
+            <div class="stat-icon-wrapper bg-warning-subtle text-warning mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.5rem;">
+              <i class="bi bi-envelope-check-fill"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">Verify Your Email Address</h4>
+            <p class="text-muted small mb-4">
+              A verification link was sent to <strong id="verifyEmailDisplay">your email</strong>. Open the link in your inbox, then continue below.
+            </p>
+            <div class="d-grid gap-2 mb-3">
+              <button type="button" id="btnCheckVerification" class="btn btn-primary fw-semibold py-2">
+                <i class="bi bi-check-circle"></i>I've Verified &mdash; Continue
+              </button>
+              <button type="button" id="btnResendVerification" class="btn btn-outline-secondary fw-semibold">
+                <i class="bi bi-send"></i>Resend Verification Email
+              </button>
+              <button type="button" id="btnCancelVerification" class="btn btn-link text-danger small text-decoration-none">
+                Sign out and return to login
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD C: Standard Login / Sign Up / Forgot Password Card -->
+        <div id="mainAuthCard" class="card auth-card mx-auto overflow-hidden">
+
+          <!-- Top Mode Switch Segmented Tabs: Log In vs Sign Up -->
+          <div class="card-header bg-white border-bottom p-3" id="authTabsHeader">
+            <ul class="nav nav-pills nav-fill segmented-tabs" id="authModeTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active w-100" id="mode-login-tab" data-bs-toggle="pill" data-bs-target="#mode-login-pane" type="button" role="tab" aria-controls="mode-login-pane" aria-selected="true">
+                  Log In
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link w-100" id="mode-signup-tab" data-bs-toggle="pill" data-bs-target="#mode-signup-pane" type="button" role="tab" aria-controls="mode-signup-pane" aria-selected="false">
+                  Sign Up
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card-body p-4 p-md-5">
+            <div class="tab-content" id="authModeTabContent">
+
+              <!-- ============================================== -->
+              <!-- PANE 1: LOG IN VIEW                           -->
+              <!-- ============================================== -->
+              <div class="tab-pane fade show active" id="mode-login-pane" role="tabpanel" aria-labelledby="mode-login-tab" tabindex="0">
+
+                <!-- Role Selector -->
+                <div class="mb-4">
+                  <label class="form-label small fw-bold text-muted mb-2 d-block">
+                    Select Portal Role
+                  </label>
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <button type="button" class="role-select-btn active p-3 text-center w-100 h-100" id="roleBtnTeacher">
+                        <i class="bi bi-person-workspace fs-4 text-primary d-block mb-1"></i>
+                        <span class="fw-bold text-dark d-block small">Teacher Login</span>
+                        <span class="text-muted d-block fs-8">Full CRUD &amp; Analytics</span>
+                      </button>
+                    </div>
+                    <div class="col-6">
+                      <button type="button" class="role-select-btn role-student p-3 text-center w-100 h-100" id="roleBtnStudent">
+                        <i class="bi bi-mortarboard-fill fs-4 text-dark d-block mb-1"></i>
+                        <span class="fw-bold text-dark d-block small">Student Login</span>
+                        <span class="text-muted d-block fs-8">View Own Marksheet</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Teacher Login Form -->
+                <div id="loginTeacherSection">
+                  <div class="d-flex align-items-baseline justify-content-between mb-3 pb-2 border-bottom">
+                    <div>
+                      <h5 class="fw-bold text-dark mb-0">Teacher Sign In</h5>
+                      <small class="text-muted">Manage student records, marks &amp; batch analytics</small>
+                    </div>
+                    <span class="fs-8 fw-semibold text-primary">Faculty</span>
+                  </div>
+
+                  <!-- Google Sign-In for Teacher -->
+                  <div class="d-grid mb-3">
+                    <button type="button" id="btnGoogleTeacherLogin" class="btn btn-google">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+                      <span>Continue with Google as Teacher</span>
+                    </button>
+                  </div>
+
+                  <div class="divider-text mb-3">or sign in with email</div>
+
+                  <form id="teacherLoginForm">
+                    <div class="mb-3">
+                      <label for="teacherEmailInput" class="form-label">Teacher Email</label>
+                      <input type="email" class="form-control" id="teacherEmailInput" placeholder="teacher@college.edu" required />
+                    </div>
+
+                    <div class="mb-2">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="teacherPasswordInput" class="form-label mb-0">Password</label>
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" id="btnForgotFromTeacher">
+                          Forgot Password?
+                        </button>
+                      </div>
+                      <div class="input-group">
+                        <input type="password" class="form-control" id="teacherPasswordInput" placeholder="Enter your password" required />
+                        <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="teacherPasswordInput" aria-label="Toggle password visibility">
+                          <i class="bi bi-eye"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="d-grid mt-3 mb-3">
+                      <button type="submit" id="btnSubmitTeacherLogin" class="btn btn-primary py-2">
+                        Sign In as Teacher
+                      </button>
+                    </div>
+                  </form>
+
+                  <!-- Bidirectional Redirection Banner to Student Login -->
+                  <div class="portal-switch-banner p-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+                    <span class="small text-muted">Looking for your student marksheet?</span>
+                    <button type="button" id="btnRedirectToStudentLogin" class="btn btn-outline-dark btn-sm">
+                      Student Login <i class="bi bi-arrow-right"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Student Login Form -->
+                <div id="loginStudentSection" class="d-none">
+                  <div class="d-flex align-items-baseline justify-content-between mb-3 pb-2 border-bottom">
+                    <div>
+                      <h5 class="fw-bold text-dark mb-0">Student Sign In</h5>
+                      <small class="text-muted">View only your verified marksheet &amp; result record</small>
+                    </div>
+                    <span class="fs-8 fw-semibold text-muted">Student</span>
+                  </div>
+
+                  <!-- Google Sign-In for Student -->
+                  <div class="d-grid mb-3">
+                    <button type="button" id="btnGoogleStudentLogin" class="btn btn-google">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+                      <span>Continue with Google as Student</span>
+                    </button>
+                  </div>
+
+                  <div class="divider-text mb-3">or sign in with email</div>
+
+                  <form id="studentLoginForm">
+                    <div class="mb-3">
+                      <label for="studentEmailInput" class="form-label">Student Email</label>
+                      <input type="email" class="form-control" id="studentEmailInput" placeholder="student@example.com" required />
+                      <div class="form-text fs-8 text-muted">Use the email linked to your marksheet by your teacher.</div>
+                    </div>
+
+                    <div class="mb-2">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="studentPasswordInput" class="form-label mb-0">Password</label>
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" id="btnForgotFromStudent">
+                          Forgot Password?
+                        </button>
+                      </div>
+                      <div class="input-group">
+                        <input type="password" class="form-control" id="studentPasswordInput" placeholder="Enter your password" required />
+                        <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="studentPasswordInput" aria-label="Toggle password visibility">
+                          <i class="bi bi-eye"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="d-grid mt-3 mb-3">
+                      <button type="submit" id="btnSubmitStudentLogin" class="btn btn-dark py-2">
+                        Sign In as Student
+                      </button>
+                    </div>
+                  </form>
+
+                  <!-- Bidirectional Redirection Banner to Teacher Login -->
+                  <div class="portal-switch-banner p-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+                    <span class="small text-muted">Are you a faculty member?</span>
+                    <button type="button" id="btnRedirectToTeacherLogin" class="btn btn-outline-primary btn-sm">
+                      Teacher Login <i class="bi bi-arrow-right"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Sign Up Prompt -->
+                <div class="text-center pt-3 border-top mt-4">
+                  <p class="text-muted small mb-0">
+                    Don't have an account?
+                    <button type="button" id="btnGoToSignup" class="btn btn-link btn-sm p-0 fw-bold text-primary text-decoration-none align-baseline">
+                      Create an Account
+                    </button>
+                  </p>
+                </div>
+
+              </div>
+
+              <!-- ============================================== -->
+              <!-- PANE 2: SIGN UP VIEW                          -->
+              <!-- ============================================== -->
+              <div class="tab-pane fade" id="mode-signup-pane" role="tabpanel" aria-labelledby="mode-signup-tab" tabindex="0">
+
+                <!-- Role Selector -->
+                <div class="mb-4">
+                  <label class="form-label small fw-bold text-muted mb-2 d-block">
+                    Select Account Type
+                  </label>
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <button type="button" class="role-select-btn active p-3 text-center w-100 h-100" id="signupRoleBtnTeacher">
+                        <i class="bi bi-person-badge-fill fs-4 text-primary d-block mb-1"></i>
+                        <span class="fw-bold text-dark d-block small">Teacher Account</span>
+                        <span class="text-muted d-block fs-8">Authorized Faculty</span>
+                      </button>
+                    </div>
+                    <div class="col-6">
+                      <button type="button" class="role-select-btn role-student p-3 text-center w-100 h-100" id="signupRoleBtnStudent">
+                        <i class="bi bi-backpack-fill fs-4 text-dark d-block mb-1"></i>
+                        <span class="fw-bold text-dark d-block small">Student Account</span>
+                        <span class="text-muted d-block fs-8">View Own Results</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Teacher Sign Up -->
+                <div id="signupTeacherSection">
+                  <div class="d-flex align-items-baseline justify-content-between mb-3 pb-2 border-bottom">
+                    <div>
+                      <h5 class="fw-bold text-dark mb-0">Register Teacher Account</h5>
+                      <small class="text-muted">Requires pre-authorized faculty email or admin access</small>
+                    </div>
+                    <span class="fs-8 fw-semibold text-primary">Faculty</span>
+                  </div>
+
+                  <div class="d-grid mb-3">
+                    <button type="button" id="btnGoogleTeacherSignup" class="btn btn-google">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+                      <span>Sign Up with Google as Teacher</span>
+                    </button>
+                  </div>
+
+                  <div class="divider-text mb-3">or register with email</div>
+
+                  <form id="teacherSignupForm">
+                    <div class="row g-2 mb-3">
+                      <div class="col-sm-6">
+                        <label for="signupTeacherName" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="signupTeacherName" placeholder="e.g. Prof. Arvind Rao" required />
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="signupTeacherDept" class="form-label">Department</label>
+                        <select class="form-select" id="signupTeacherDept">
+                          <option value="Computer Science & Engineering">Computer Science &amp; Eng</option>
+                          <option value="Information Technology">Information Technology</option>
+                          <option value="Data Science & AI">Data Science &amp; AI</option>
+                          <option value="Mathematics & Statistics">Mathematics &amp; Stats</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="signupTeacherEmail" class="form-label">Faculty Email Address</label>
+                      <input type="email" class="form-control" id="signupTeacherEmail" placeholder="faculty@college.edu" required />
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                      <div class="col-sm-6">
+                        <label for="signupTeacherPassword" class="form-label">Password</label>
+                        <div class="input-group">
+                          <input type="password" class="form-control" id="signupTeacherPassword" placeholder="Min 6 characters" minlength="6" required />
+                          <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="signupTeacherPassword" aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="signupTeacherConfirmPassword" class="form-label">Confirm Password</label>
+                        <div class="input-group">
+                          <input type="password" class="form-control" id="signupTeacherConfirmPassword" placeholder="Re-enter password" minlength="6" required />
+                          <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="signupTeacherConfirmPassword" aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mb-3">
+                      <button type="submit" id="btnSubmitTeacherSignup" class="btn btn-primary py-2">
+                        Create Teacher Account
+                      </button>
+                    </div>
+                  </form>
+
+                  <div class="portal-switch-banner p-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                    <span class="small text-muted">Registering as a student instead?</span>
+                    <button type="button" id="btnSwitchSignupToStudent" class="btn btn-outline-dark btn-sm">
+                      Student Sign Up <i class="bi bi-arrow-right"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Student Sign Up -->
+                <div id="signupStudentSection" class="d-none">
+                  <div class="d-flex align-items-baseline justify-content-between mb-3 pb-2 border-bottom">
+                    <div>
+                      <h5 class="fw-bold text-dark mb-0">Register Student Account</h5>
+                      <small class="text-muted">Use the email registered with your department</small>
+                    </div>
+                    <span class="fs-8 fw-semibold text-muted">Student</span>
+                  </div>
+
+                  <div class="d-grid mb-3">
+                    <button type="button" id="btnGoogleStudentSignup" class="btn btn-google">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+                      <span>Sign Up with Google as Student</span>
+                    </button>
+                  </div>
+
+                  <div class="divider-text mb-3">or register with email</div>
+
+                  <form id="studentSignupForm">
+                    <div class="row g-2 mb-3">
+                      <div class="col-sm-6">
+                        <label for="signupStudentName" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="signupStudentName" placeholder="e.g. Aarav Sharma" required />
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="signupStudentRoll" class="form-label">Roll Number</label>
+                        <input type="text" class="form-control mono-font" id="signupStudentRoll" placeholder="e.g. CS-2024-001" required />
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="signupStudentEmail" class="form-label">Student Email Address</label>
+                      <input type="email" class="form-control" id="signupStudentEmail" placeholder="student@example.com" required />
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                      <div class="col-sm-6">
+                        <label for="signupStudentClass" class="form-label">Course</label>
+                        <select class="form-select" id="signupStudentClass">
+                          <option value="B.Sc. Computer Science" selected>B.Sc. Computer Science</option>
+                          <option value="BCA">BCA</option>
+                          <option value="B.Tech Computer Science">B.Tech Computer Science</option>
+                          <option value="M.Sc. Computer Science">M.Sc. Computer Science</option>
+                        </select>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="signupStudentSemester" class="form-label">Semester</label>
+                        <select class="form-select" id="signupStudentSemester">
+                          <option value="Semester 1">Semester 1</option>
+                          <option value="Semester 2">Semester 2</option>
+                          <option value="Semester 3">Semester 3</option>
+                          <option value="Semester 4">Semester 4</option>
+                          <option value="Semester 5" selected>Semester 5</option>
+                          <option value="Semester 6">Semester 6</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                      <div class="col-sm-6">
+                        <label for="signupStudentPassword" class="form-label">Password</label>
+                        <div class="input-group">
+                          <input type="password" class="form-control" id="signupStudentPassword" placeholder="Min 6 characters" minlength="6" required />
+                          <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="signupStudentPassword" aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="signupStudentConfirmPassword" class="form-label">Confirm Password</label>
+                        <div class="input-group">
+                          <input type="password" class="form-control" id="signupStudentConfirmPassword" placeholder="Re-enter password" minlength="6" required />
+                          <button class="btn btn-outline-secondary toggle-pwd-btn" type="button" data-target="signupStudentConfirmPassword" aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mb-3">
+                      <button type="submit" id="btnSubmitStudentSignup" class="btn btn-dark py-2">
+                        Create Student Account
+                      </button>
+                    </div>
+                  </form>
+
+                  <div class="portal-switch-banner p-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                    <span class="small text-muted">Registering as a teacher instead?</span>
+                    <button type="button" id="btnSwitchSignupToTeacher" class="btn btn-outline-primary btn-sm">
+                      Teacher Sign Up <i class="bi bi-arrow-right"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Already have account prompt -->
+                <div class="text-center pt-3 border-top mt-4">
+                  <p class="text-muted small mb-0">
+                    Already have an account?
+                    <button type="button" id="btnGoToLogin" class="btn btn-link btn-sm p-0 fw-bold text-primary text-decoration-none align-baseline">
+                      Log In
+                    </button>
+                  </p>
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- ============================================== -->
+            <!-- INLINE PANEL 3: FORGOT PASSWORD                -->
+            <!-- ============================================== -->
+            <div id="forgotPasswordPanel" class="d-none">
+              <div class="text-center mb-4">
+                <div class="stat-icon-wrapper bg-primary-subtle text-primary mx-auto mb-2" style="width: 48px; height: 48px; font-size: 1.35rem;">
+                  <i class="bi bi-key-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-1">Reset Your Password</h5>
+                <p class="text-muted small mb-0">Enter your registered email address and we will send you a password reset link.</p>
+              </div>
+
+              <form id="forgotPasswordForm">
+                <div class="mb-3">
+                  <label for="forgotEmailInput" class="form-label">Registered Email Address</label>
+                  <input type="email" class="form-control" id="forgotEmailInput" placeholder="name@example.com" required />
+                </div>
+                <div class="d-grid gap-2">
+                  <button type="submit" id="btnSendResetEmail" class="btn btn-primary py-2">
+                    <i class="bi bi-send"></i>Send Reset Link
+                  </button>
+                  <button type="button" id="btnBackFromForgot" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i>Back to Log In
+                  </button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Footer Help Info -->
+        <div class="text-center mt-3 text-muted fs-8">
+          <span>Protected by Firebase Authentication &amp; Role-Based Access Control</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Firebase & Core App Scripts -->
+  <script type="module" src="/src/firebase-service.ts"></script>
+  <script type="module" src="/js/app.js"></script>
+
+  <script type="module">
+    let selectedLoginRole = 'teacher';
+    let selectedSignupRole = 'teacher';
+
+    function updateUrlParams(role, modeHash = '') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('role', role);
+      url.hash = modeHash;
+      history.replaceState(null, '', url.toString());
+    }
+
+    function selectLoginRole(role) {
+      selectedLoginRole = role === 'student' ? 'student' : 'teacher';
+      const btnTeacher = document.getElementById('roleBtnTeacher');
+      const btnStudent = document.getElementById('roleBtnStudent');
+      const secTeacher = document.getElementById('loginTeacherSection');
+      const secStudent = document.getElementById('loginStudentSection');
+
+      if (selectedLoginRole === 'teacher') {
+        btnTeacher?.classList.add('active');
+        btnStudent?.classList.remove('active');
+        secTeacher?.classList.remove('d-none');
+        secStudent?.classList.add('d-none');
+      } else {
+        btnStudent?.classList.add('active');
+        btnTeacher?.classList.remove('active');
+        secStudent?.classList.remove('d-none');
+        secTeacher?.classList.add('d-none');
+      }
+      updateUrlParams(selectedLoginRole, window.location.hash === '#signup' ? 'signup' : '');
+    }
+
+    function selectSignupRole(role) {
+      selectedSignupRole = role === 'student' ? 'student' : 'teacher';
+      const btnTeacher = document.getElementById('signupRoleBtnTeacher');
+      const btnStudent = document.getElementById('signupRoleBtnStudent');
+      const secTeacher = document.getElementById('signupTeacherSection');
+      const secStudent = document.getElementById('signupStudentSection');
+
+      if (selectedSignupRole === 'teacher') {
+        btnTeacher?.classList.add('active');
+        btnStudent?.classList.remove('active');
+        secTeacher?.classList.remove('d-none');
+        secStudent?.classList.add('d-none');
+      } else {
+        btnStudent?.classList.add('active');
+        btnTeacher?.classList.remove('active');
+        secStudent?.classList.remove('d-none');
+        secTeacher?.classList.add('d-none');
+      }
+      updateUrlParams(selectedSignupRole, 'signup');
+    }
+
+    function showAuthTabs() {
+      document.getElementById('authTabsHeader')?.classList.remove('d-none');
+      document.getElementById('authModeTabContent')?.classList.remove('d-none');
+      document.getElementById('forgotPasswordPanel')?.classList.add('d-none');
+    }
+
+    function showForgotPassword(prefillEmail = '') {
+      document.getElementById('authTabsHeader')?.classList.add('d-none');
+      document.getElementById('authModeTabContent')?.classList.add('d-none');
+      document.getElementById('forgotPasswordPanel')?.classList.remove('d-none');
+      const input = document.getElementById('forgotEmailInput');
+      if (input && prefillEmail) input.value = prefillEmail;
+    }
+
+    function switchToSignUp(role = null) {
+      showAuthTabs();
+      const tabEl = document.getElementById('mode-signup-tab');
+      if (tabEl) window.bootstrap.Tab.getOrCreateInstance(tabEl).show();
+      selectSignupRole(role || selectedLoginRole);
+    }
+
+    function switchToLogIn(role = null) {
+      showAuthTabs();
+      const tabEl = document.getElementById('mode-login-tab');
+      if (tabEl) window.bootstrap.Tab.getOrCreateInstance(tabEl).show();
+      selectLoginRole(role || selectedSignupRole);
+    }
+
+    function syncAuthPanels(session) {
+      const alreadyCard = document.getElementById('alreadySignedInCard');
+      const verifyCard = document.getElementById('verificationCard');
+      const mainCard = document.getElementById('mainAuthCard');
+
+      if (session && session.authenticated && !session.emailVerified) {
+        alreadyCard?.classList.add('d-none');
+        mainCard?.classList.add('d-none');
+        verifyCard?.classList.remove('d-none');
+        const emailEl = document.getElementById('verifyEmailDisplay');
+        if (emailEl && session.user?.email) emailEl.textContent = session.user.email;
+        return;
+      }
+
+      if (session && session.authenticated && session.emailVerified) {
+        verifyCard?.classList.add('d-none');
+        mainCard?.classList.add('d-none');
+        alreadyCard?.classList.remove('d-none');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedRole = urlParams.get('role');
+        const greeting = document.getElementById('signedInGreeting');
+        const details = document.getElementById('signedInDetails');
+        const mismatchNotice = document.getElementById('signedInRoleMismatchNotice');
+        const switchBtn = document.getElementById('btnSwitchPortalFromLogin');
+
+        const name = session.profile?.name || session.user?.displayName || session.user?.email || 'User';
+        const activeRole = session.activeRole === 'teacher' ? 'Teacher' : 'Student';
+        const oppositeRole = session.activeRole === 'teacher' ? 'student' : 'teacher';
+
+        if (greeting) greeting.textContent = `Welcome, ${name}`;
+        if (details) details.innerHTML = `Signed in as <strong>${session.user?.email || ''}</strong> (${activeRole} Portal).`;
+
+        if (switchBtn) {
+          switchBtn.innerHTML = `<i class="bi bi-arrow-left-right"></i>Redirect to ${oppositeRole === 'teacher' ? 'Teacher' : 'Student'} Login`;
+          switchBtn.onclick = () => window.redirectToOppositePortal(oppositeRole);
+        }
+
+        if (mismatchNotice) {
+          if (requestedRole === 'teacher' && session.activeRole !== 'teacher') {
+            mismatchNotice.classList.remove('d-none');
+            mismatchNotice.innerHTML = `<i class="bi bi-info-circle me-1"></i>You are currently signed into the <strong>Student Portal</strong>. Sign out or click <strong>Redirect to Teacher Login</strong> to sign in with an authorized Teacher account.`;
+          } else if (requestedRole === 'student' && session.activeRole === 'teacher') {
+            mismatchNotice.classList.remove('d-none');
+            mismatchNotice.innerHTML = `<i class="bi bi-info-circle me-1"></i>You are signed in as a <strong>Teacher</strong>. Click <strong>Redirect to Student Login</strong> to preview Student View or sign out to switch accounts.`;
+          } else {
+            mismatchNotice.classList.add('d-none');
+          }
+        }
+        return;
+      }
+
+      alreadyCard?.classList.add('d-none');
+      verifyCard?.classList.add('d-none');
+      mainCard?.classList.remove('d-none');
+    }
+
+    async function handleGoogleAuth(role) {
+      if (!window.firebaseBridge) return;
+      let extra = {};
+      if (role === 'student') {
+        const roll = document.getElementById('signupStudentRoll')?.value.trim();
+        const cls = document.getElementById('signupStudentClass')?.value;
+        const sem = document.getElementById('signupStudentSemester')?.value;
+        if (roll) extra = { rollNo: roll, className: cls, semester: sem };
+      }
+      const res = await window.firebaseBridge.signInWithGoogleRole(role, extra);
+      if (res.ok) {
+        window.displayAlert('Signed in successfully with Google. Redirecting...', 'success');
+        setTimeout(() => {
+          window.location.href = role === 'student' ? 'result.html' : 'index.html';
+        }, 400);
+      } else if (res.message) {
+        window.displayAlert(res.message, 'danger');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const roleParam = urlParams.get('role');
+      const initialRole = roleParam === 'student' ? 'student' : 'teacher';
+
+      selectLoginRole(initialRole);
+      selectSignupRole(initialRole);
+
+      if (window.location.hash === '#signup') {
+        switchToSignUp(initialRole);
+      } else if (window.location.hash === '#forgot') {
+        showForgotPassword();
+      }
+
+      // Password visibility toggles
+      document.querySelectorAll('.toggle-pwd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-target');
+          const input = targetId ? document.getElementById(targetId) : null;
+          if (!input) return;
+          const isPwd = input.type === 'password';
+          input.type = isPwd ? 'text' : 'password';
+          const icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = isPwd ? 'bi bi-eye-slash' : 'bi bi-eye';
+          }
+        });
+      });
+
+      // Role selector buttons
+      document.getElementById('roleBtnTeacher')?.addEventListener('click', () => selectLoginRole('teacher'));
+      document.getElementById('roleBtnStudent')?.addEventListener('click', () => selectLoginRole('student'));
+      document.getElementById('signupRoleBtnTeacher')?.addEventListener('click', () => selectSignupRole('teacher'));
+      document.getElementById('signupRoleBtnStudent')?.addEventListener('click', () => selectSignupRole('student'));
+
+      // Bidirectional redirection buttons
+      document.getElementById('btnRedirectToStudentLogin')?.addEventListener('click', () => selectLoginRole('student'));
+      document.getElementById('btnRedirectToTeacherLogin')?.addEventListener('click', () => selectLoginRole('teacher'));
+      document.getElementById('btnSwitchSignupToStudent')?.addEventListener('click', () => selectSignupRole('student'));
+      document.getElementById('btnSwitchSignupToTeacher')?.addEventListener('click', () => selectSignupRole('teacher'));
+
+      // Mode switch buttons
+      document.getElementById('mode-login-tab')?.addEventListener('click', () => switchToLogIn());
+      document.getElementById('mode-signup-tab')?.addEventListener('click', () => switchToSignUp());
+      document.getElementById('btnGoToSignup')?.addEventListener('click', () => switchToSignUp(selectedLoginRole));
+      document.getElementById('btnGoToLogin')?.addEventListener('click', () => switchToLogIn(selectedSignupRole));
+
+      // Forgot password triggers
+      document.getElementById('btnForgotFromTeacher')?.addEventListener('click', () => {
+        showForgotPassword(document.getElementById('teacherEmailInput')?.value.trim() || '');
+      });
+      document.getElementById('btnForgotFromStudent')?.addEventListener('click', () => {
+        showForgotPassword(document.getElementById('studentEmailInput')?.value.trim() || '');
+      });
+      document.getElementById('btnBackFromForgot')?.addEventListener('click', () => switchToLogIn(selectedLoginRole));
+
+      // Google auth buttons
+      document.getElementById('btnGoogleTeacherLogin')?.addEventListener('click', () => handleGoogleAuth('teacher'));
+      document.getElementById('btnGoogleStudentLogin')?.addEventListener('click', () => handleGoogleAuth('student'));
+      document.getElementById('btnGoogleTeacherSignup')?.addEventListener('click', () => handleGoogleAuth('teacher'));
+      document.getElementById('btnGoogleStudentSignup')?.addEventListener('click', () => handleGoogleAuth('student'));
+
+      // Teacher Email Login
+      document.getElementById('teacherLoginForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('teacherEmailInput').value.trim();
+        const pwd = document.getElementById('teacherPasswordInput').value;
+        const btn = document.getElementById('btnSubmitTeacherLogin');
+        if (btn) btn.disabled = true;
+        const res = await window.firebaseBridge.signInWithEmailRole(email, pwd, 'teacher');
+        if (btn) btn.disabled = false;
+        if (res.ok) {
+          window.location.href = 'index.html';
+        } else {
+          window.displayAlert(res.message || 'Sign in failed.', res.errorCode === 'EMAIL_NOT_VERIFIED' ? 'warning' : 'danger');
+          syncAuthPanels(window.firebaseBridge.getAuthSession());
+        }
+      });
+
+      // Student Email Login
+      document.getElementById('studentLoginForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('studentEmailInput').value.trim();
+        const pwd = document.getElementById('studentPasswordInput').value;
+        const btn = document.getElementById('btnSubmitStudentLogin');
+        if (btn) btn.disabled = true;
+        const res = await window.firebaseBridge.signInWithEmailRole(email, pwd, 'student');
+        if (btn) btn.disabled = false;
+        if (res.ok) {
+          window.location.href = 'result.html';
+        } else {
+          window.displayAlert(res.message || 'Sign in failed.', res.errorCode === 'EMAIL_NOT_VERIFIED' ? 'warning' : 'danger');
+          syncAuthPanels(window.firebaseBridge.getAuthSession());
+        }
+      });
+
+      // Teacher Email Sign Up
+      document.getElementById('teacherSignupForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('signupTeacherName').value.trim();
+        const department = document.getElementById('signupTeacherDept').value;
+        const email = document.getElementById('signupTeacherEmail').value.trim();
+        const password = document.getElementById('signupTeacherPassword').value;
+        const confirmPassword = document.getElementById('signupTeacherConfirmPassword').value;
+
+        if (password !== confirmPassword) {
+          window.displayAlert('Passwords do not match.', 'danger');
+          return;
+        }
+
+        const btn = document.getElementById('btnSubmitTeacherSignup');
+        if (btn) btn.disabled = true;
+        const res = await window.firebaseBridge.signUpWithEmailRole({
+          email,
+          password,
+          name,
+          role: 'teacher',
+          department
+        });
+        if (btn) btn.disabled = false;
+
+        if (res.ok) {
+          window.displayAlert(res.message || 'Verification email sent!', 'success');
+          syncAuthPanels(window.firebaseBridge.getAuthSession());
+        } else {
+          window.displayAlert(res.message || 'Registration failed.', 'danger');
+        }
+      });
+
+      // Student Email Sign Up
+      document.getElementById('studentSignupForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('signupStudentName').value.trim();
+        const rollNo = document.getElementById('signupStudentRoll').value.trim();
+        const email = document.getElementById('signupStudentEmail').value.trim();
+        const className = document.getElementById('signupStudentClass').value;
+        const semester = document.getElementById('signupStudentSemester').value;
+        const password = document.getElementById('signupStudentPassword').value;
+        const confirmPassword = document.getElementById('signupStudentConfirmPassword').value;
+
+        if (password !== confirmPassword) {
+          window.displayAlert('Passwords do not match.', 'danger');
+          return;
+        }
+
+        const btn = document.getElementById('btnSubmitStudentSignup');
+        if (btn) btn.disabled = true;
+        const res = await window.firebaseBridge.signUpWithEmailRole({
+          email,
+          password,
+          name,
+          role: 'student',
+          rollNo,
+          className,
+          semester
+        });
+        if (btn) btn.disabled = false;
+
+        if (res.ok) {
+          window.displayAlert(res.message || 'Verification email sent!', 'success');
+          syncAuthPanels(window.firebaseBridge.getAuthSession());
+        } else {
+          window.displayAlert(res.message || 'Registration failed.', 'danger');
+        }
+      });
+
+      // Forgot Password Submit
+      document.getElementById('forgotPasswordForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('forgotEmailInput').value.trim();
+        const btn = document.getElementById('btnSendResetEmail');
+        if (btn) btn.disabled = true;
+        const res = await window.firebaseBridge.sendResetPasswordEmail(email);
+        if (btn) btn.disabled = false;
+        window.displayAlert(res.message, res.ok ? 'success' : 'danger');
+      });
+
+      // Verification actions
+      document.getElementById('btnCheckVerification')?.addEventListener('click', async () => {
+        const intended = selectedSignupRole || selectedLoginRole || 'student';
+        const res = await window.firebaseBridge.reloadAndCheckVerification(intended);
+        if (res.ok) {
+          window.location.href = intended === 'student' ? 'result.html' : 'index.html';
+        } else {
+          window.displayAlert(res.message || 'Verification incomplete.', 'warning');
+          syncAuthPanels(window.firebaseBridge.getAuthSession());
+        }
+      });
+
+      document.getElementById('btnResendVerification')?.addEventListener('click', async () => {
+        const res = await window.firebaseBridge.resendVerification();
+        window.displayAlert(res.message, res.ok ? 'info' : 'danger');
+      });
+
+      document.getElementById('btnCancelVerification')?.addEventListener('click', async () => {
+        await window.firebaseBridge.signOutFirebase();
+        syncAuthPanels(window.firebaseBridge.getAuthSession());
+      });
+
+      document.getElementById('btnSignOutFromLogin')?.addEventListener('click', async () => {
+        await window.firebaseBridge.signOutFirebase();
+        syncAuthPanels(window.firebaseBridge.getAuthSession());
+      });
+
+      if (window.firebaseBridge) {
+        const session = await window.firebaseBridge.waitForAuthInit();
+        syncAuthPanels(session);
+      }
+      window.addEventListener('firebaseAuthChanged', (ev) => {
+        syncAuthPanels(ev.detail);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==========================================
+    // GLOBAL HARDENED PRIMITIVES
+    // ==========================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string &&
+        request.auth.token.email.size() > 0;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function userEmailLower() {
+      return request.auth.token.email.lower();
+    }
+
+    function emailToDocId(email) {
+      return email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && userEmailLower() == 'ysamiksha2007@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isAuthorizedTeacherEmail() {
+      return isVerified() &&
+        exists(/databases/$(database)/documents/authorized_teachers/$(emailToDocId(request.auth.token.email)));
+    }
+
+    function isTeacher() {
+      return isAdmin() || isAuthorizedTeacherEmail() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher'
+      );
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    // ==========================================
+    // VALIDATION BLUEPRINTS
+    // ==========================================
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'name', 'role', 'rollNo', 'department', 'className', 'semester', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == request.auth.uid && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.role in ['teacher', 'student'] &&
+        (!('rollNo' in data) || (data.rollNo is string && data.rollNo.size() <= 64)) &&
+        (!('department' in data) || (data.department is string && data.department.size() <= 120)) &&
+        (!('className' in data) || (data.className is string && data.className.size() <= 120)) &&
+        (!('semester' in data) || (data.semester is string && data.semester.size() <= 40)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuthorizedTeacher(data) {
+      return data.keys().hasAll(['email', 'name', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'name', 'department', 'addedBy', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        (!('department' in data) || (data.department is string && data.department.size() <= 120)) &&
+        data.addedBy is string && data.addedBy == request.auth.uid && data.addedBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidStudentResult(data) {
+      return data.keys().hasAll([
+        'id', 'rollNo', 'name', 'studentEmail', 'className', 'academicYear',
+        'semester', 'subjects', 'totalMarks', 'maxMarks', 'percentage',
+        'grade', 'result', 'dateAdded', 'createdBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'rollNo', 'name', 'studentEmail', 'studentUid', 'className', 'academicYear',
+        'semester', 'subjects', 'totalMarks', 'maxMarks', 'percentage',
+        'grade', 'result', 'dateAdded', 'createdBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id is string && isValidId(data.id) &&
+      data.rollNo is string && data.rollNo.size() >= 1 && data.rollNo.size() <= 64 &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.studentEmail is string && data.studentEmail.size() <= 200 &&
+      (!('studentUid' in data) || (data.studentUid is string && data.studentUid.size() <= 128)) &&
+      data.className is string && data.className.size() >= 1 && data.className.size() <= 120 &&
+      data.academicYear is string && data.academicYear.size() >= 1 && data.academicYear.size() <= 40 &&
+      data.semester is string && data.semester.size() >= 1 && data.semester.size() <= 40 &&
+      data.subjects is list && data.subjects.size() >= 1 && data.subjects.size() <= 15 &&
+      data.subjects[0] is map &&
+      data.subjects[0].keys().hasAll(['name', 'marks']) &&
+      data.subjects[0].name is string && data.subjects[0].name.size() >= 1 && data.subjects[0].name.size() <= 150 &&
+      data.subjects[0].marks is number && data.subjects[0].marks >= 0 && data.subjects[0].marks <= 500 &&
+      data.totalMarks is number && data.totalMarks >= 0 && data.totalMarks <= 10000 &&
+      data.maxMarks is number && data.maxMarks >= 1 && data.maxMarks <= 10000 &&
+      data.percentage is number && data.percentage >= 0 && data.percentage <= 100 &&
+      data.grade in ['A+', 'A', 'B+', 'B', 'C', 'D', 'Fail'] &&
+      data.result in ['Pass', 'Fail'] &&
+      data.dateAdded is string && data.dateAdded.size() >= 1 && data.dateAdded.size() <= 40 &&
+      data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // ==========================================
+    // COLLECTION RULES
+    // ==========================================
+
+    // 1. User Profiles (/users/{userId})
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isVerified() && resource.data.uid == request.auth.uid);
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().email == userEmailLower() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().role == 'student' ||
+          (incoming().role == 'teacher' && (isAdmin() || isAuthorizedTeacherEmail()))
+        );
+
+      allow update: if isValidId(userId) &&
+        isVerified() &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'rollNo', 'department', 'className', 'semester', 'updatedAt'])
+          ) ||
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'rollNo', 'department', 'className', 'semester', 'updatedAt']) &&
+            incoming().role == existing().role
+          ) ||
+          (
+            isOwner(userId) &&
+            isAuthorizedTeacherEmail() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'department', 'updatedAt']) &&
+            incoming().role == 'teacher'
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // 2. Admin Registry (/admins/{adminId})
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) && isBootstrappedAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminId) && isBootstrappedAdmin();
+    }
+
+    // 3. Authorized Teachers Allowlist (/authorized_teachers/{teacherId})
+    match /authorized_teachers/{teacherId} {
+      allow get: if isValidId(teacherId) && (isAdmin() || (isVerified() && teacherId == emailToDocId(request.auth.token.email)));
+      allow list: if isAdmin() || (isVerified() && resource.data.email == userEmailLower());
+      allow create: if isValidId(teacherId) &&
+        isTeacher() &&
+        isValidAuthorizedTeacher(incoming()) &&
+        teacherId == emailToDocId(incoming().email) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(teacherId) && isTeacher();
+    }
+
+    // 4. Student Result Records (/students/{studentId})
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && (
+        isTeacher() ||
+        (isVerified() && (
+          (existing().studentEmail != '' && existing().studentEmail == userEmailLower()) ||
+          ('studentUid' in existing() && existing().studentUid != '' && existing().studentUid == request.auth.uid)
+        ))
+      );
+
+      allow list: if isTeacher() || (
+        isVerified() && (
+          (resource.data.studentEmail != '' && resource.data.studentEmail == userEmailLower()) ||
+          ('studentUid' in resource.data && resource.data.studentUid != '' && resource.data.studentUid == request.auth.uid)
+        )
+      );
+
+      allow create: if isValidId(studentId) &&
+        isTeacher() &&
+        isValidStudentResult(incoming()) &&
+        incoming().id == studentId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(studentId) &&
+        isTeacher() &&
+        isValidStudentResult(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'rollNo', 'name', 'studentEmail', 'studentUid', 'className',
+          'academicYear', 'semester', 'subjects', 'totalMarks', 'maxMarks',
+          'percentage', 'grade', 'result', 'dateAdded', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(studentId) && isTeacher();
+    }
+  }
+}

@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Student Result - Student Result Analysis System</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg custom-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+        <span>ResultSys</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarMain">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">Home</a>
+          </li>
+          <li class="nav-item teacher-only">
+            <a class="nav-link active" href="add-result.html">Add Results</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="students.html">Students</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="analysis.html">Analysis</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="result.html">Marksheet</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Alert Container -->
+  <div class="container mt-3">
+    <div id="alert-container"></div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container my-4">
+    
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-3 border-bottom gap-3">
+      <div>
+        <h2 class="fw-bold text-dark mb-1">Add Student Result</h2>
+        <p class="text-muted small mb-0">Enter student details and curriculum subject marks to compute grades and save to Firestore.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-primary btn-sm" id="btnQuickSample">
+          <i class="bi bi-magic"></i>Quick Fill Sample
+        </button>
+        <a href="students.html" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left"></i>Back to Records
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Entry Form Column -->
+      <div class="col-lg-7">
+        <div class="project-card p-4">
+          <form id="studentResultForm" novalidate>
+            
+            <!-- Section: Student Information -->
+            <div class="mb-3 pb-2 border-bottom">
+              <h5 class="fw-bold text-dark mb-0">01. Student Information</h5>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <label for="studentName" class="form-label">Student Full Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="studentName" placeholder="e.g. Rahul Sharma" required />
+                <div class="invalid-feedback">Please enter student name.</div>
+              </div>
+
+              <div class="col-md-4">
+                <label for="rollNumber" class="form-label">Roll Number <span class="text-danger">*</span></label>
+                <input type="text" class="form-control mono-font" id="rollNumber" placeholder="e.g. CS-2024-010" required />
+                <div class="invalid-feedback">Please provide a roll number.</div>
+              </div>
+
+              <div class="col-md-4">
+                <label for="studentEmail" class="form-label">Student Email <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" id="studentEmail" placeholder="e.g. rahul@student.edu" required />
+                <div class="form-text fs-8 text-muted">Links result to student login.</div>
+              </div>
+
+              <div class="col-md-4">
+                <label for="className" class="form-label">Class / Course <span class="text-danger">*</span></label>
+                <select class="form-select" id="className" required>
+                  <option value="B.Sc. Computer Science" selected>B.Sc. Computer Science</option>
+                  <option value="BCA">BCA (Bachelor of Computer Applications)</option>
+                  <option value="B.Tech Computer Science">B.Tech Computer Science</option>
+                  <option value="M.Sc. Computer Science">M.Sc. Computer Science</option>
+                  <option value="B.Sc. Information Technology">B.Sc. Information Technology</option>
+                  <option value="Diploma in Computer Engg">Diploma in Computer Engg</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label for="academicYear" class="form-label">Academic Year <span class="text-danger">*</span></label>
+                <select class="form-select" id="academicYear" required>
+                  <option value="Year 1">1st Year (Freshman)</option>
+                  <option value="Year 2">2nd Year (Sophomore)</option>
+                  <option value="Year 3" selected>3rd Year (Junior)</option>
+                  <option value="Year 4">4th Year (Senior)</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label for="semester" class="form-label">Semester <span class="text-danger">*</span></label>
+                <select class="form-select" id="semester" required>
+                  <option value="Semester 1">Semester 1</option>
+                  <option value="Semester 2">Semester 2</option>
+                  <option value="Semester 3">Semester 3</option>
+                  <option value="Semester 4">Semester 4</option>
+                  <option value="Semester 5" selected>Semester 5</option>
+                  <option value="Semester 6">Semester 6</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Section: Subject Marks Entry -->
+            <div class="d-flex flex-wrap align-items-end justify-content-between mb-3 pb-2 border-bottom gap-2">
+              <div>
+                <h5 class="fw-bold text-dark mb-1">02. Subject Marks Entry</h5>
+                <div class="fs-8 text-muted">
+                  <span class="fw-semibold text-dark" id="curriculumSelectedLabel">B.Sc. Computer Science &middot; Semester 5</span>
+                  <span aria-hidden="true"> &middot; </span>
+                  <span class="mono-font" id="subjectCountBadge">Loading Subjects...</span>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm" id="btnReloadSyllabus" title="Reset subject names to standard syllabus for selected semester">
+                  <i class="bi bi-arrow-repeat"></i>Reload Syllabus
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="btnAddSubjectRow" title="Add an elective or custom subject">
+                  <i class="bi bi-plus-lg"></i>Add Subject
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Semester Selector Bar -->
+            <div class="p-2 mb-3 bg-light rounded border">
+              <div class="d-flex align-items-center flex-wrap gap-1" id="quickSemPillsContainer">
+                <span class="fs-8 fw-semibold text-muted me-2">Quick Syllabus:</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Subject Rows Container -->
+            <div id="dynamicSubjectsContainer" class="d-flex flex-column gap-2 mb-4">
+              <!-- Dynamically rendered subject input rows -->
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+              <button type="button" class="btn btn-outline-primary px-3" id="btnCalculate">
+                <i class="bi bi-calculator"></i>Calculate Result
+              </button>
+              <button type="submit" class="btn btn-primary px-4" id="btnSaveResult">
+                <i class="bi bi-check2-circle"></i>Save Student Record
+              </button>
+              <button type="button" class="btn btn-outline-secondary px-3" id="btnResetForm">
+                Reset
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- Live Calculation & Summary Column -->
+      <div class="col-lg-5">
+        <div class="project-card p-4 sticky-top" style="top: 80px; z-index: 10;">
+          <div class="d-flex align-items-baseline justify-content-between mb-3 pb-2 border-bottom">
+            <h5 class="fw-bold text-dark mb-0">Calculated Summary</h5>
+            <span class="fs-8 fw-semibold text-primary">Live Preview</span>
+          </div>
+
+          <div id="calculationPreviewBox" class="calculation-box mb-4">
+            <div class="text-center py-4 text-muted" id="calcPromptPlaceholder">
+              <i class="bi bi-calculator fs-2 text-muted d-block mb-2"></i>
+              <p class="mb-1 fw-semibold text-dark small">Enter subject marks to preview</p>
+              <small class="fs-8">Totals, percentage, grade, and pass/backlog status update automatically.</small>
+            </div>
+
+            <div id="calcResultsDetails" class="d-none">
+              <div class="row text-center g-2 mb-3">
+                <div class="col-6">
+                  <div class="p-2 bg-white rounded border">
+                    <small class="text-muted fs-8 fw-semibold d-block">Total Marks</small>
+                    <span class="fs-4 fw-bold text-dark mono-font" id="calcTotal">0</span>
+                    <span class="text-muted small mono-font" id="calcMaxMarksLabel">/ 500</span>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="p-2 bg-white rounded border">
+                    <small class="text-muted fs-8 fw-semibold d-block">Percentage</small>
+                    <span class="fs-4 fw-bold text-primary mono-font" id="calcPercentage">0%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row text-center g-2 mb-3">
+                <div class="col-6">
+                  <div class="p-2 bg-white rounded border">
+                    <small class="text-muted fs-8 fw-semibold d-block mb-1">Assigned Grade</small>
+                    <span class="grade-badge" id="calcGradeBadge">--</span>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="p-2 bg-white rounded border">
+                    <small class="text-muted fs-8 fw-semibold d-block mb-1">Overall Result</small>
+                    <span id="calcResultBadge">--</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="calcAlertNotice" class="alert small mb-0 py-2"></div>
+            </div>
+          </div>
+
+          <!-- Academic Evaluation Rule -->
+          <div class="p-3 bg-light rounded border small text-muted">
+            <div class="fw-bold text-dark mb-2">Assessment Guidelines</div>
+            <ul class="mb-0 ps-3">
+              <li class="mb-1"><strong>Passing Criterion:</strong> Student must secure &ge; 35% marks in each subject.</li>
+              <li class="mb-1"><strong>Backlog Rule:</strong> Any subject score below 35% marks the overall result as <strong>Fail / Backlog</strong>.</li>
+              <li><strong>Persistence:</strong> Records sync directly to Firebase Firestore.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Firebase & Core Logic Scripts -->
+  <script type="module" src="/src/firebase-service.ts"></script>
+  <script type="module" src="/js/app.js"></script>
+
+  <!-- Add Result Page Script -->
+  <script type="module">
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('studentResultForm');
+      const btnCalculate = document.getElementById('btnCalculate');
+      const btnResetForm = document.getElementById('btnResetForm');
+      const btnQuickSample = document.getElementById('btnQuickSample');
+      const btnReloadSyllabus = document.getElementById('btnReloadSyllabus');
+      const btnAddSubjectRow = document.getElementById('btnAddSubjectRow');
+      const classNameSelect = document.getElementById('className');
+      const semesterSelect = document.getElementById('semester');
+      const academicYearSelect = document.getElementById('academicYear');
+      const dynamicSubjectsContainer = document.getElementById('dynamicSubjectsContainer');
+      const quickSemPillsContainer = document.getElementById('quickSemPillsContainer');
+      const subjectCountBadge = document.getElementById('subjectCountBadge');
+      const curriculumSelectedLabel = document.getElementById('curriculumSelectedLabel');
+      const calcMaxMarksLabel = document.getElementById('calcMaxMarksLabel');
+
+      function getCourseMetadata(courseName) {
+        const norm = window.normalizeCourseName ? window.normalizeCourseName(courseName) : 'B.Sc. Computer Science';
+        if (norm.includes('B.Tech')) {
+          return { semesters: 8, years: 4, normName: norm };
+        } else if (norm.includes('M.Sc')) {
+          return { semesters: 4, years: 2, normName: norm };
+        } else {
+          return { semesters: 6, years: 3, normName: norm };
+        }
+      }
+
+      function updateCourseOptions(courseName, preferredSemester = 'Semester 5') {
+        const meta = getCourseMetadata(courseName);
+
+        if (academicYearSelect) {
+          let yearOptions = '';
+          for (let y = 1; y <= meta.years; y++) {
+            const yearVal = `Year ${y}`;
+            const label = y === 1 ? '1st Year (Freshman)' :
+                          y === 2 ? '2nd Year (Sophomore)' :
+                          y === 3 ? '3rd Year (Junior)' : '4th Year (Senior)';
+            yearOptions += `<option value="${yearVal}">${label}</option>`;
+          }
+          academicYearSelect.innerHTML = yearOptions;
+        }
+
+        if (semesterSelect) {
+          let semOptions = '';
+          for (let s = 1; s <= meta.semesters; s++) {
+            const semVal = `Semester ${s}`;
+            semOptions += `<option value="${semVal}">${semVal}</option>`;
+          }
+          semesterSelect.innerHTML = semOptions;
+
+          const semIndex = parseInt(preferredSemester.replace('Semester ', '')) || 1;
+          if (semIndex <= meta.semesters) {
+            semesterSelect.value = preferredSemester;
+          } else {
+            semesterSelect.value = `Semester ${meta.semesters}`;
+          }
+        }
+
+        renderQuickSemPills(meta.semesters, semesterSelect.value);
+        syncAcademicYearFromSemester();
+        loadCourseSubjects(false);
+      }
+
+      function renderQuickSemPills(maxSemesters, activeSem) {
+        if (!quickSemPillsContainer) return;
+        let pillsHtml = `<span class="fs-8 fw-semibold text-muted me-2">Quick Syllabus:</span>`;
+        for (let s = 1; s <= maxSemesters; s++) {
+          const sem = `Semester ${s}`;
+          const isActive = sem === activeSem;
+          pillsHtml += `
+            <button type="button" class="btn btn-sm ${isActive ? 'btn-primary active' : 'btn-outline-secondary'} sem-pill-btn py-0 px-2" data-sem="${sem}">
+              Sem ${s}
+            </button>
+          `;
+        }
+        quickSemPillsContainer.innerHTML = pillsHtml;
+
+        quickSemPillsContainer.querySelectorAll('.sem-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetSem = btn.getAttribute('data-sem');
+            if (semesterSelect) {
+              semesterSelect.value = targetSem;
+            }
+            syncAcademicYearFromSemester();
+            loadCourseSubjects(true);
+          });
+        });
+      }
+
+      function syncAcademicYearFromSemester() {
+        if (!semesterSelect || !academicYearSelect) return;
+        const sem = semesterSelect.value;
+        const semNum = parseInt(sem.replace('Semester ', '')) || 1;
+        const calculatedYear = `Year ${Math.ceil(semNum / 2)}`;
+        const exists = Array.from(academicYearSelect.options).some(o => o.value === calculatedYear);
+        if (exists) {
+          academicYearSelect.value = calculatedYear;
+        }
+      }
+
+      function loadCourseSubjects(notify = false) {
+        const course = classNameSelect ? classNameSelect.value : 'B.Sc. Computer Science';
+        const semester = semesterSelect ? semesterSelect.value : 'Semester 5';
+        const academicYear = academicYearSelect ? academicYearSelect.value : 'Year 3';
+
+        const subjects = window.getSubjectsForCourseAndSemester
+          ? window.getSubjectsForCourseAndSemester(course, semester, academicYear)
+          : (window.getSubjectsForSemester ? window.getSubjectsForSemester(semester, academicYear) : []);
+
+        renderSubjectRows(subjects);
+
+        if (curriculumSelectedLabel) {
+          curriculumSelectedLabel.textContent = `${course} · ${semester} (${academicYear})`;
+        }
+
+        if (quickSemPillsContainer) {
+          quickSemPillsContainer.querySelectorAll('.sem-pill-btn').forEach(btn => {
+            if (btn.getAttribute('data-sem') === semester) {
+              btn.classList.add('btn-primary', 'active');
+              btn.classList.remove('btn-outline-secondary');
+            } else {
+              btn.classList.remove('btn-primary', 'active');
+              btn.classList.add('btn-outline-secondary');
+            }
+          });
+        }
+
+        if (notify) {
+          const theoryCount = subjects.filter(s => s.type !== 'Practical').length;
+          const practicalCount = subjects.filter(s => s.type === 'Practical').length;
+          window.displayAlert(`Loaded <strong>${subjects.length} subjects</strong> (${theoryCount} Theory, ${practicalCount} Practical) for <strong>${course} - ${semester}</strong>.`, 'info');
+        }
+      }
+
+      function renderSubjectRows(subjectsList) {
+        if (!dynamicSubjectsContainer) return;
+        dynamicSubjectsContainer.innerHTML = '';
+
+        const totalMaxMarks = subjectsList.reduce((sum, s) => sum + (Number(s.maxMarks) || 100), 0);
+        const theoryCount = subjectsList.filter(s => s.type !== 'Practical').length;
+        const practicalCount = subjectsList.filter(s => s.type === 'Practical').length;
+
+        if (subjectCountBadge) {
+          subjectCountBadge.textContent = `${subjectsList.length} subjects (${theoryCount} Theory, ${practicalCount} Practical) · Max ${totalMaxMarks}`;
+        }
+        if (calcMaxMarksLabel) {
+          calcMaxMarksLabel.textContent = `/ ${totalMaxMarks}`;
+        }
+
+        subjectsList.forEach((sub, idx) => {
+          appendSubjectRow(sub, idx + 1);
+        });
+
+        attachMarkInputListeners();
+      }
+
+      function appendSubjectRow(sub = {}, index = 1) {
+        const isPractical = sub.type === 'Practical' || (sub.name && sub.name.toLowerCase().includes('practical'));
+        const subType = isPractical ? 'Practical' : 'Theory';
+        const subCode = sub.code || `SUB${index}`;
+        const subName = sub.name || `Subject ${index}`;
+        const subMax = sub.maxMarks || 100;
+        const subMarks = sub.marks !== undefined ? sub.marks : '';
+
+        const typeLabel = isPractical
+          ? `<span class="text-success fw-semibold">Practical</span>`
+          : `<span class="text-primary fw-semibold">Theory</span>`;
+
+        const rowCard = document.createElement('div');
+        rowCard.className = 'p-3 bg-light rounded border subject-entry-row';
+        rowCard.dataset.index = index;
+
+        rowCard.innerHTML = `
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap fs-8 text-muted">
+              <span class="mono-font fw-bold text-dark subject-index-label">${String(index).padStart(2, '0')}</span>
+              <span aria-hidden="true">&middot;</span>
+              <span class="mono-font sub-code-tag">${subCode}</span>
+              <span aria-hidden="true">&middot;</span>
+              ${typeLabel}
+              <span aria-hidden="true">&middot;</span>
+              <span>Max <strong class="mono-font text-dark">${subMax}</strong> &middot; Pass <strong class="mono-font text-dark">${Math.round(subMax * 0.35)}</strong></span>
+            </div>
+            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-subject" title="Remove this subject">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+          <div class="row g-2 align-items-center">
+            <div class="col-md-8">
+              <input type="text" class="form-control form-control-sm subject-name-input" value="${subName}" placeholder="Subject Name" required />
+              <input type="hidden" class="subject-code-input" value="${subCode}" />
+              <input type="hidden" class="subject-type-input" value="${subType}" />
+              <input type="hidden" class="subject-max-input" value="${subMax}" />
+            </div>
+            <div class="col-md-4">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">Marks</span>
+                <input type="number" class="form-control mono-font mark-input" min="0" max="${subMax}" placeholder="0 - ${subMax}" value="${subMarks}" required />
+                <span class="input-group-text bg-white text-muted mono-font">/ ${subMax}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        rowCard.querySelector('.btn-remove-subject').addEventListener('click', () => {
+          const totalRows = dynamicSubjectsContainer.querySelectorAll('.subject-entry-row').length;
+          if (totalRows <= 1) {
+            window.displayAlert('At least one subject is required for result evaluation.', 'warning');
+            return;
+          }
+          rowCard.remove();
+          refreshSubjectNumbers();
+          performCalculation(false);
+        });
+
+        dynamicSubjectsContainer.appendChild(rowCard);
+      }
+
+      function refreshSubjectNumbers() {
+        const rows = dynamicSubjectsContainer.querySelectorAll('.subject-entry-row');
+        let totalMaxMarks = 0;
+        let theoryCount = 0;
+        let practicalCount = 0;
+
+        rows.forEach((row, idx) => {
+          const indexLabel = row.querySelector('.subject-index-label');
+          if (indexLabel) indexLabel.textContent = String(idx + 1).padStart(2, '0');
+          row.dataset.index = idx + 1;
+
+          const maxInput = row.querySelector('.subject-max-input');
+          const maxVal = maxInput ? Number(maxInput.value) || 100 : 100;
+          totalMaxMarks += maxVal;
+
+          const typeInput = row.querySelector('.subject-type-input');
+          if (typeInput && typeInput.value === 'Practical') {
+            practicalCount++;
+          } else {
+            theoryCount++;
+          }
+        });
+
+        if (subjectCountBadge) {
+          subjectCountBadge.textContent = `${rows.length} subjects (${theoryCount} Theory, ${practicalCount} Practical) · Max ${totalMaxMarks}`;
+        }
+        if (calcMaxMarksLabel) {
+          calcMaxMarksLabel.textContent = `/ ${totalMaxMarks}`;
+        }
+      }
+
+      function attachMarkInputListeners() {
+        const markInputs = dynamicSubjectsContainer.querySelectorAll('.mark-input');
+        markInputs.forEach(input => {
+          input.addEventListener('input', () => {
+            const maxVal = Number(input.getAttribute('max')) || 100;
+            if (input.value !== '') {
+              let val = Number(input.value);
+              if (val < 0) input.value = 0;
+              if (val > maxVal) input.value = maxVal;
+            }
+            performCalculation(false);
+          });
+        });
+      }
+
+      function collectCurrentSubjects() {
+        const rows = dynamicSubjectsContainer.querySelectorAll('.subject-entry-row');
+        const subjects = [];
+
+        rows.forEach(row => {
+          const nameInput = row.querySelector('.subject-name-input');
+          const codeInput = row.querySelector('.subject-code-input');
+          const typeInput = row.querySelector('.subject-type-input');
+          const maxInput = row.querySelector('.subject-max-input');
+          const markInput = row.querySelector('.mark-input');
+
+          const name = nameInput ? nameInput.value.trim() : 'Subject';
+          const code = codeInput ? codeInput.value.trim() : 'SUB';
+          const type = typeInput ? typeInput.value : 'Theory';
+          const maxMarks = maxInput ? Number(maxInput.value) || 100 : 100;
+          const marks = markInput && markInput.value !== '' ? Number(markInput.value) : null;
+
+          subjects.push({ name, code, type, maxMarks, marks });
+        });
+
+        return subjects;
+      }
+
+      function performCalculation(showNotification = false) {
+        const subjects = collectCurrentSubjects();
+        if (subjects.length === 0) return null;
+
+        const anyEntered = subjects.some(s => s.marks !== null);
+        if (!anyEntered) {
+          if (showNotification) {
+            window.displayAlert('Please enter marks to calculate result.', 'warning');
+          }
+          return null;
+        }
+
+        const subjectsForCalc = subjects.map(s => ({
+          marks: s.marks !== null ? s.marks : 0,
+          maxMarks: s.maxMarks || 100
+        }));
+
+        const calc = window.calculateResult(subjectsForCalc);
+
+        const placeholder = document.getElementById('calcPromptPlaceholder');
+        const details = document.getElementById('calcResultsDetails');
+        if (placeholder) placeholder.classList.add('d-none');
+        if (details) details.classList.remove('d-none');
+
+        document.getElementById('calcTotal').textContent = calc.totalMarks;
+        document.getElementById('calcPercentage').textContent = `${calc.percentage}%`;
+
+        const gradeBadge = document.getElementById('calcGradeBadge');
+        if (gradeBadge) {
+          gradeBadge.textContent = calc.grade;
+          gradeBadge.className = `grade-badge ${window.getGradeBadgeClass(calc.grade)}`;
+        }
+
+        const resultBadge = document.getElementById('calcResultBadge');
+        if (resultBadge) {
+          resultBadge.textContent = calc.result === 'Pass' ? 'Pass' : 'Fail / Backlog';
+          resultBadge.className = calc.result === 'Pass' ? 'badge-pass' : 'badge-fail';
+        }
+
+        const alertNotice = document.getElementById('calcAlertNotice');
+        if (alertNotice) {
+          if (calc.hasFailedSubject) {
+            const failedNames = subjects
+              .filter(s => (s.marks || 0) < Math.round((s.maxMarks || 100) * 0.35))
+              .map(s => `${s.name} (${s.marks || 0}/${s.maxMarks})`);
+
+            alertNotice.className = 'alert alert-danger small mb-0 py-2';
+            alertNotice.innerHTML = `
+              <div class="fw-bold mb-1">Result: Fail / Backlog</div>
+              <div>Failed in ${calc.failedSubjectCount} subject(s): ${failedNames.join(', ')}.</div>
+            `;
+          } else {
+            alertNotice.className = 'alert alert-success small mb-0 py-2';
+            alertNotice.innerHTML = `
+              <div class="fw-bold">Passed all ${subjects.length} subjects</div>
+              <div>Grade: <strong>${calc.grade}</strong> (${calc.totalMarks} / ${calc.maxMarks})</div>
+            `;
+          }
+        }
+
+        if (showNotification) {
+          window.displayAlert(`Calculation: ${calc.totalMarks}/${calc.maxMarks} (${calc.percentage}%) — ${calc.result === 'Pass' ? 'Pass (' + calc.grade + ')' : 'Fail / Backlog'}`, calc.result === 'Pass' ? 'success' : 'warning');
+        }
+
+        return calc;
+      }
+
+      if (btnAddSubjectRow) {
+        btnAddSubjectRow.addEventListener('click', () => {
+          const currentCount = dynamicSubjectsContainer.querySelectorAll('.subject-entry-row').length;
+          appendSubjectRow({
+            name: `Elective / Additional Subject ${currentCount + 1}`,
+            code: `ELC${currentCount + 1}`,
+            type: 'Theory',
+            maxMarks: 100,
+            marks: ''
+          }, currentCount + 1);
+          refreshSubjectNumbers();
+          attachMarkInputListeners();
+          window.displayAlert('Added new subject input row.', 'info');
+        });
+      }
+
+      if (btnReloadSyllabus) {
+        btnReloadSyllabus.addEventListener('click', () => {
+          loadCourseSubjects(true);
+        });
+      }
+
+      if (btnQuickSample) {
+        btnQuickSample.addEventListener('click', () => {
+          const sampleRolls = ['CS-2024-009', 'CS-2024-010', 'BCA-2024-012', 'CS-2024-015', 'CS-2024-018'];
+          const sampleNames = ['Aditya Kulkarni', 'Meera Nair', 'Siddharth Roy', 'Ishaan Sengupta', 'Tanvi Joshi'];
+          const sampleEmails = ['aditya.kulkarni@student.edu', 'meera.nair@student.edu', 'siddharth.roy@student.edu', 'ishaan.sengupta@student.edu', 'tanvi.joshi@student.edu'];
+          const randomIdx = Math.floor(Math.random() * sampleNames.length);
+
+          const studentNameInput = document.getElementById('studentName');
+          const rollNumberInput = document.getElementById('rollNumber');
+          const studentEmailInput = document.getElementById('studentEmail');
+          if (studentNameInput) studentNameInput.value = sampleNames[randomIdx];
+          if (rollNumberInput) rollNumberInput.value = sampleRolls[randomIdx];
+          if (studentEmailInput) studentEmailInput.value = sampleEmails[randomIdx];
+
+          const markInputs = dynamicSubjectsContainer.querySelectorAll('.mark-input');
+          markInputs.forEach(input => {
+            const max = Number(input.getAttribute('max')) || 100;
+            const minScore = Math.round(max * 0.65);
+            const maxScore = Math.round(max * 0.95);
+            input.value = Math.floor(Math.random() * (maxScore - minScore + 1)) + minScore;
+          });
+
+          performCalculation(true);
+          window.displayAlert(`Sample student and marks pre-filled for all ${markInputs.length} subjects.`, 'info');
+        });
+      }
+
+      if (btnCalculate) {
+        btnCalculate.addEventListener('click', () => {
+          performCalculation(true);
+        });
+      }
+
+      if (btnResetForm) {
+        btnResetForm.addEventListener('click', () => {
+          form.reset();
+          updateCourseOptions('B.Sc. Computer Science', 'Semester 5');
+          document.getElementById('calcResultsDetails').classList.add('d-none');
+          document.getElementById('calcPromptPlaceholder').classList.remove('d-none');
+        });
+      }
+
+      if (classNameSelect) {
+        classNameSelect.addEventListener('change', () => {
+          updateCourseOptions(classNameSelect.value, 'Semester 5');
+        });
+      }
+
+      if (semesterSelect) {
+        semesterSelect.addEventListener('change', () => {
+          syncAcademicYearFromSemester();
+          loadCourseSubjects(true);
+        });
+      }
+
+      if (academicYearSelect) {
+        academicYearSelect.addEventListener('change', () => {
+          const year = academicYearSelect.value;
+          const yearNum = parseInt(year.replace('Year ', '')) || 1;
+          const defaultSemForYear = `Semester ${yearNum * 2 - 1}`;
+          if (semesterSelect) {
+            semesterSelect.value = defaultSemForYear;
+          }
+          loadCourseSubjects(true);
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          saveStudentRecord();
+        });
+      }
+
+      async function saveStudentRecord() {
+        if (!window.isTeacher()) {
+          window.displayAlert('Access Denied: Only Teachers can save student records.', 'danger');
+          return;
+        }
+
+        const studentName = document.getElementById('studentName').value.trim();
+        const rollNumber = document.getElementById('rollNumber').value.trim();
+        const studentEmail = document.getElementById('studentEmail').value.trim().toLowerCase();
+        const className = document.getElementById('className').value;
+        const academicYear = document.getElementById('academicYear').value;
+        const semester = document.getElementById('semester').value;
+
+        if (!studentName || !rollNumber || !studentEmail) {
+          window.displayAlert('Please provide student name, roll number, and student email.', 'danger');
+          return;
+        }
+
+        const subjects = collectCurrentSubjects();
+        if (subjects.length === 0) {
+          window.displayAlert('No subjects found in the entry table.', 'danger');
+          return;
+        }
+
+        const incomplete = subjects.some(s => s.marks === null || isNaN(s.marks));
+        if (incomplete) {
+          window.displayAlert(`Please enter valid marks for all ${subjects.length} subjects before saving.`, 'danger');
+          return;
+        }
+
+        const subjectsForCalc = subjects.map(s => ({
+          marks: s.marks,
+          maxMarks: s.maxMarks || 100
+        }));
+        const calc = window.calculateResult(subjectsForCalc);
+
+        const students = window.getStudents();
+        const existingIndex = students.findIndex(s => s.rollNo.toLowerCase() === rollNumber.toLowerCase());
+
+        const newStudentRecord = {
+          id: existingIndex !== -1 ? students[existingIndex].id : `std_${Date.now()}`,
+          rollNo: rollNumber,
+          name: studentName,
+          studentEmail: studentEmail,
+          className: className,
+          academicYear: academicYear || (window.getAcademicYearForSemester ? window.getAcademicYearForSemester(semester) : 'Year 3'),
+          semester: semester,
+          subjects: subjects.map(s => ({
+            name: s.name,
+            marks: Number(s.marks),
+            code: s.code,
+            type: s.type,
+            maxMarks: s.maxMarks
+          })),
+          totalMarks: calc.totalMarks,
+          maxMarks: calc.maxMarks,
+          percentage: calc.percentage,
+          grade: calc.grade,
+          result: calc.result,
+          dateAdded: new Date().toISOString().slice(0, 10)
+        };
+
+        const saveBtn = document.getElementById('btnSaveResult');
+        if (saveBtn) saveBtn.disabled = true;
+
+        try {
+          const saved = await window.saveStudentRecordToDb(newStudentRecord, existingIndex !== -1);
+          if (!saved) return;
+
+          if (existingIndex !== -1) {
+            window.displayAlert(`Existing record for Roll No <strong>${rollNumber}</strong> updated in Firestore.`, 'success');
+          } else {
+            window.displayAlert(`Student <strong>${studentName}</strong> (${rollNumber}) saved to Firestore.`, 'success');
+          }
+
+          const viewNow = window.showConfirmDialog
+            ? await window.showConfirmDialog({
+                title: 'Student Record Saved',
+                message: `Saved ${studentName} (${subjects.length} subjects, Total: ${calc.totalMarks}/${calc.maxMarks}, ${calc.percentage}%). Would you like to view the printable marksheet now?`,
+                confirmText: 'View Marksheet',
+                cancelText: 'Add Another',
+                confirmVariant: 'primary'
+              })
+            : false;
+
+          if (viewNow) {
+            window.location.href = `result.html?id=${encodeURIComponent(saved.id || newStudentRecord.rollNo)}`;
+          } else {
+            form.reset();
+            updateCourseOptions('B.Sc. Computer Science', 'Semester 5');
+            document.getElementById('calcResultsDetails').classList.add('d-none');
+            document.getElementById('calcPromptPlaceholder').classList.remove('d-none');
+          }
+        } catch (err) {
+          window.displayAlert(`Error saving record: ${err.message}`, 'danger');
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      }
+
+      updateCourseOptions('B.Sc. Computer Science', 'Semester 5');
+    });
+  </script>
+</body>
+</html>

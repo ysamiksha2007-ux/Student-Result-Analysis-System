@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Result Analysis System - Home</title>
+  <meta name="description" content="Student Result Analysis System with role-based portals for Teachers and Students, Firebase Authentication, semester curriculum grading, analytics charts, and printable marksheets." />
+  <meta property="og:title" content="Student Result Analysis System" />
+  <meta property="og:description" content="Student Result Analysis System with role-based portals for Teachers and Students, Firebase Authentication, semester curriculum grading, analytics charts, and printable marksheets." />
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg custom-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+        <span>ResultSys</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarMain">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link active" href="index.html">Home</a>
+          </li>
+          <li class="nav-item teacher-only d-none">
+            <a class="nav-link" href="add-result.html">Add Results</a>
+          </li>
+          <li class="nav-item auth-only d-none">
+            <a class="nav-link" href="students.html"><span class="teacher-only">Students</span><span class="student-only d-none">My Result</span></a>
+          </li>
+          <li class="nav-item auth-only d-none">
+            <a class="nav-link" href="analysis.html">Analysis</a>
+          </li>
+          <li class="nav-item auth-only d-none">
+            <a class="nav-link" href="result.html">Marksheet</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Alert Container -->
+  <div class="container mt-3">
+    <div id="alert-container"></div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container my-4">
+
+    <!-- Hero Section -->
+    <section class="hero-section mb-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <div class="hero-kicker">Academic Examination &amp; Result Portal</div>
+          <h1 class="display-5 fw-bold mb-3">
+            Student Result Analysis System
+          </h1>
+          <p class="lead mb-4">
+            Centralized academic marksheet management and examination analytics. Faculty evaluate, update, and audit batch performance across semesters, while students sign in securely to inspect and print their verified grade cards.
+          </p>
+
+          <!-- Guest Hero CTAs (First Landing Page) -->
+          <div class="d-flex flex-wrap gap-2 guest-only">
+            <a href="login.html?role=student" class="btn btn-light btn-lg fw-semibold">
+              <i class="bi bi-mortarboard-fill text-primary"></i>Student Login
+            </a>
+            <a href="login.html?role=teacher" class="btn btn-primary btn-lg fw-semibold">
+              <i class="bi bi-person-workspace"></i>Teacher Login
+            </a>
+            <a href="login.html#signup" class="btn btn-outline-light btn-lg">
+              Create Account
+            </a>
+          </div>
+
+          <!-- Teacher Hero CTAs -->
+          <div class="d-flex flex-wrap gap-2 teacher-only d-none">
+            <a href="add-result.html" class="btn btn-primary btn-lg fw-semibold">
+              <i class="bi bi-plus-circle"></i>Add Student Result
+            </a>
+            <a href="students.html" class="btn btn-light btn-lg fw-semibold">
+              <i class="bi bi-table text-primary"></i>Manage All Records
+            </a>
+            <a href="analysis.html" class="btn btn-outline-light btn-lg">
+              <i class="bi bi-bar-chart-line"></i>Batch Analysis
+            </a>
+          </div>
+
+          <!-- Student Hero CTAs -->
+          <div class="d-flex flex-wrap gap-2 student-only d-none">
+            <a href="result.html" class="btn btn-primary btn-lg fw-semibold">
+              <i class="bi bi-file-earmark-text"></i>View My Marksheet
+            </a>
+            <a href="students.html" class="btn btn-light btn-lg fw-semibold">
+              <i class="bi bi-card-list text-primary"></i>My Result Summary
+            </a>
+            <button type="button" class="btn btn-outline-light btn-lg" onclick="window.redirectToOppositePortal('teacher')">
+              <i class="bi bi-arrow-left-right"></i>Teacher Login
+            </button>
+          </div>
+        </div>
+
+        <!-- Right-side Hero Summary Card -->
+        <div class="col-lg-4">
+          <!-- Guest Portal Overview Card -->
+          <div class="p-4 bg-white text-dark rounded-3 border text-start guest-only">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+              <div class="stat-icon-wrapper bg-primary-subtle text-primary">
+                <i class="bi bi-shield-lock"></i>
+              </div>
+              <div>
+                <h6 class="mb-0 fw-bold">Portal Access Roles</h6>
+                <div class="text-muted fs-8">Role-scoped authentication &amp; privacy</div>
+              </div>
+            </div>
+            <div class="small">
+              <div class="mb-3 pb-3 border-bottom">
+                <div class="fw-bold text-dark mb-1">Student Portal</div>
+                <p class="text-muted mb-2">View and print only your own verified semester marksheet and personal grade summary.</p>
+                <a href="login.html?role=student" class="fw-semibold text-primary text-decoration-none">Student Login &rarr;</a>
+              </div>
+              <div>
+                <div class="fw-bold text-dark mb-1">Teacher Portal</div>
+                <p class="text-muted mb-2">Create, edit, and delete student results across courses and monitor batch completion analytics.</p>
+                <a href="login.html?role=teacher" class="fw-semibold text-primary text-decoration-none">Teacher Login &rarr;</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Teacher Live Overview Card -->
+          <div class="p-4 bg-white text-dark rounded-3 border text-start teacher-only d-none">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+              <div class="stat-icon-wrapper bg-primary-subtle text-primary">
+                <i class="bi bi-award"></i>
+              </div>
+              <div>
+                <h6 class="mb-0 fw-bold">Batch Snapshot</h6>
+                <div class="text-muted fs-8">Live examination summary</div>
+              </div>
+            </div>
+            <div class="small">
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Total Enrolled</span>
+                <span class="fw-bold text-dark mono-font" id="heroTotalStudents">0</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Passed Students</span>
+                <span class="fw-bold text-success mono-font" id="heroPassedStudents">0</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Pass Percentage</span>
+                <span class="fw-bold text-primary mono-font" id="heroPassRate">0%</span>
+              </div>
+              <div class="d-flex justify-content-between pt-2">
+                <span class="text-muted">Highest Score</span>
+                <span class="fw-bold text-dark mono-font" id="heroHighestScore">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Personal Result Snapshot Card -->
+          <div class="p-4 bg-white text-dark rounded-3 border text-start student-only d-none">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+              <div class="stat-icon-wrapper bg-light text-dark border">
+                <i class="bi bi-file-earmark-check"></i>
+              </div>
+              <div class="overflow-hidden">
+                <h6 class="mb-0 fw-bold">My Result Snapshot</h6>
+                <div class="text-muted fs-8 text-truncate" id="studentHeroEmailLabel">Verified Student Account</div>
+              </div>
+            </div>
+            <div class="small" id="studentHeroStatsContainer">
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Roll Number</span>
+                <span class="fw-bold text-primary mono-font" id="studentHeroRoll">--</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Total Marks</span>
+                <span class="fw-bold text-dark mono-font" id="studentHeroMarks">--</span>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Percentage</span>
+                <span class="fw-bold text-primary mono-font" id="studentHeroPct">--</span>
+              </div>
+              <div class="d-flex justify-content-between pt-2">
+                <span class="text-muted">Result Status</span>
+                <span class="fw-bold" id="studentHeroStatus">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Stats Cards Row (Teachers Only) -->
+    <section class="row g-3 mb-4 teacher-only d-none">
+      <div class="col-6 col-md-3">
+        <div class="stat-card d-flex align-items-center gap-3">
+          <div class="stat-icon-wrapper bg-primary-subtle text-primary">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div>
+            <div class="text-muted fs-8 fw-semibold">Total Students</div>
+            <h4 class="mb-0 fw-bold text-dark" id="quickStatTotal">0</h4>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card d-flex align-items-center gap-3">
+          <div class="stat-icon-wrapper bg-success-subtle text-success">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div>
+            <div class="text-muted fs-8 fw-semibold">Passed</div>
+            <h4 class="mb-0 fw-bold text-success" id="quickStatPass">0</h4>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card d-flex align-items-center gap-3">
+          <div class="stat-icon-wrapper bg-danger-subtle text-danger">
+            <i class="bi bi-x-circle-fill"></i>
+          </div>
+          <div>
+            <div class="text-muted fs-8 fw-semibold">Fail / Backlog</div>
+            <h4 class="mb-0 fw-bold text-danger" id="quickStatFail">0</h4>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card d-flex align-items-center gap-3">
+          <div class="stat-icon-wrapper bg-info-subtle text-info">
+            <i class="bi bi-percent"></i>
+          </div>
+          <div>
+            <div class="text-muted fs-8 fw-semibold">Pass Rate</div>
+            <h4 class="mb-0 fw-bold text-info" id="quickStatRate">0%</h4>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Batch Marks Entry Progress Card (Teacher Dashboard) -->
+    <section class="project-card p-4 mb-5 teacher-only d-none" id="homeBatchProgressCard">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+        <div>
+          <h5 class="fw-bold text-dark mb-1">Batch Marks Entry Progress</h5>
+          <p class="text-muted small mb-0">Monitors students in the selected course and semester batch with complete subject marks entered.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <select class="form-select form-select-sm" id="homeBatchClassFilter" aria-label="Filter batch by course" style="width: auto; min-width: 185px;">
+            <option value="all">All Classes</option>
+          </select>
+          <select class="form-select form-select-sm" id="homeBatchSemesterFilter" aria-label="Filter batch by semester" style="width: auto; min-width: 145px;">
+            <option value="all">All Semesters</option>
+            <option value="Semester 1">Semester 1</option>
+            <option value="Semester 2">Semester 2</option>
+            <option value="Semester 3">Semester 3</option>
+            <option value="Semester 4">Semester 4</option>
+            <option value="Semester 5">Semester 5</option>
+            <option value="Semester 6">Semester 6</option>
+            <option value="Semester 7">Semester 7</option>
+            <option value="Semester 8">Semester 8</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Summary Counters + Percentage -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <div class="d-flex flex-wrap align-items-center gap-3 small">
+          <span>Batch Size: <strong class="text-dark mono-font" id="homeBatchTotalCount">0</strong></span>
+          <span class="text-muted" aria-hidden="true">&middot;</span>
+          <span>Marks Complete: <strong class="text-success mono-font" id="homeBatchCompleteCount">0</strong></span>
+          <span class="text-muted" aria-hidden="true">&middot;</span>
+          <span>Pending: <strong class="text-warning mono-font" id="homeBatchPendingCount">0</strong></span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-bold mono-font text-dark" id="homeBatchProgressBadge">0 / 0 (0%)</span>
+        </div>
+      </div>
+
+      <!-- Smooth Solid Progress Track -->
+      <div class="progress progress-track mb-3">
+        <div
+          id="homeBatchProgressBar"
+          class="progress-bar bg-primary"
+          role="progressbar"
+          style="width: 0%;"
+          aria-valuenow="0"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        ></div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center small text-muted gap-2">
+        <span id="homeBatchProgressSubtext">Evaluating batch marks status...</span>
+        <div class="d-flex align-items-center gap-3">
+          <a href="add-result.html" class="text-primary fw-semibold text-decoration-none">
+            Add / Update Marks &rarr;
+          </a>
+          <a href="analysis.html" class="text-secondary fw-semibold text-decoration-none">
+            Batch Analytics &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Pending Students Action Bar (Shown only when pending students exist) -->
+      <div id="homePendingListWrapper" class="mt-3 pt-3 border-top d-none">
+        <div class="small fw-semibold text-dark mb-2">Pending Marks Entry in Selected Batch</div>
+        <div id="homePendingList" class="d-flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Key Modules Section -->
+    <section class="mb-5">
+      <div class="d-flex flex-wrap align-items-end justify-content-between mb-4">
+        <div>
+          <h3 class="fw-bold mb-1">Academic Modules</h3>
+          <p class="text-muted small mb-0">Integrated workflows for curriculum grading, student records, analytics, and official transcripts.</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-box">
+            <div>
+              <div class="editorial-index">01</div>
+              <h5 class="fw-bold mb-2">Curriculum Entry</h5>
+              <p class="text-muted small mb-3">
+                Course and semester-mapped theory and practical subjects for B.Sc CS, BCA, B.Tech, and M.Sc with live grade calculation.
+              </p>
+            </div>
+            <div>
+              <a href="add-result.html" class="small fw-semibold text-primary text-decoration-none teacher-only d-none">
+                Open Entry Form &rarr;
+              </a>
+              <a href="login.html?role=teacher" class="small fw-semibold text-primary text-decoration-none guest-only">
+                Teacher Login &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-box">
+            <div>
+              <div class="editorial-index">02</div>
+              <h5 class="fw-bold mb-2">Role-Scoped Records</h5>
+              <p class="text-muted small mb-3">
+                Faculty manage all student records with full CRUD and CSV export; students securely access only their own results.
+              </p>
+            </div>
+            <div>
+              <a href="students.html" class="small fw-semibold text-primary text-decoration-none auth-only d-none">
+                Open Records &rarr;
+              </a>
+              <a href="login.html?role=student" class="small fw-semibold text-primary text-decoration-none guest-only">
+                Student Login &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-box">
+            <div>
+              <div class="editorial-index">03</div>
+              <h5 class="fw-bold mb-2">Batch Analytics</h5>
+              <p class="text-muted small mb-3">
+                Track pass ratios, cohort score comparisons, subject averages, grade frequency distributions, and merit lists.
+              </p>
+            </div>
+            <div>
+              <a href="analysis.html" class="small fw-semibold text-primary text-decoration-none auth-only d-none">
+                View Analytics &rarr;
+              </a>
+              <a href="login.html" class="small fw-semibold text-primary text-decoration-none guest-only">
+                Sign In to View &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-box">
+            <div>
+              <div class="editorial-index">04</div>
+              <h5 class="fw-bold mb-2">Official Marksheets</h5>
+              <p class="text-muted small mb-3">
+                Generate standardized university-grade marksheets with faculty remarks and print-ready PDF formatting.
+              </p>
+            </div>
+            <div>
+              <a href="result.html" class="small fw-semibold text-primary text-decoration-none auth-only d-none">
+                Open Marksheet &rarr;
+              </a>
+              <a href="login.html?role=student" class="small fw-semibold text-primary text-decoration-none guest-only">
+                Access Marksheet &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grading Scale Table & Quick Actions Section -->
+    <section class="row g-4 mb-5">
+      <div class="col-lg-7">
+        <div class="project-card p-4 h-100">
+          <div class="mb-3">
+            <h5 class="fw-bold mb-1">Grading Policy &amp; Evaluation Rules</h5>
+            <p class="text-muted small mb-0">
+              A student must secure <strong>at least 35%</strong> in each individual subject to pass. Any subject below 35% triggers a <strong>Fail / Backlog</strong> status.
+            </p>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle custom-table mb-0">
+              <thead>
+                <tr>
+                  <th>Score Range</th>
+                  <th>Grade</th>
+                  <th>Classification</th>
+                  <th class="text-end">Result Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono-font">90% &ndash; 100%</td>
+                  <td><span class="grade-badge bg-success-subtle text-success border border-success-subtle">A+</span></td>
+                  <td>Outstanding / Distinction</td>
+                  <td class="text-end"><span class="badge-pass">Pass</span></td>
+                </tr>
+                <tr>
+                  <td class="mono-font">80% &ndash; 89%</td>
+                  <td><span class="grade-badge bg-primary-subtle text-primary border border-primary-subtle">A</span></td>
+                  <td>Excellent</td>
+                  <td class="text-end"><span class="badge-pass">Pass</span></td>
+                </tr>
+                <tr>
+                  <td class="mono-font">70% &ndash; 79%</td>
+                  <td><span class="grade-badge bg-info-subtle text-info border border-info-subtle">B+</span></td>
+                  <td>Very Good</td>
+                  <td class="text-end"><span class="badge-pass">Pass</span></td>
+                </tr>
+                <tr>
+                  <td class="mono-font">60% &ndash; 69%</td>
+                  <td><span class="grade-badge bg-light text-dark border">B</span></td>
+                  <td>Good / First Class</td>
+                  <td class="text-end"><span class="badge-pass">Pass</span></td>
+                </tr>
+                <tr>
+                  <td class="mono-font">50% &ndash; 59%</td>
+                  <td><span class="grade-badge bg-warning-subtle text-warning border border-warning-subtle">C</span></td>
+                  <td>Second Class</td>
+                  <td class="text-end"><span class="badge-pass">Pass</span></td>
+                </tr>
+                <tr>
+                  <td class="mono-font">35% &ndash; 49%</td>
+                  <td><span class="grade-badge bg-light text-secondary border">D</span></td>
+                  <td>Pass Class (Min 35% per subject)</td>
+                  <td class="text-end"><span class="badge-pass">Pass</span></td>
+                </tr>
+                <tr>
+                  <td class="mono-font text-danger">&lt; 35% (any subject)</td>
+                  <td><span class="grade-badge bg-danger-subtle text-danger border border-danger-subtle">Fail</span></td>
+                  <td>Fail / Backlog in 1+ subjects</td>
+                  <td class="text-end"><span class="badge-fail">Fail / Backlog</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="project-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="fw-bold mb-1">Portal Quick Actions</h5>
+
+            <!-- Guest Quick Actions -->
+            <div class="guest-only">
+              <p class="text-muted small mb-3">
+                Sign in with Google or Email &amp; Password, or register a new Student or Faculty account.
+              </p>
+              <div class="d-grid gap-2">
+                <a href="login.html?role=student" class="btn btn-dark justify-content-between">
+                  <span><i class="bi bi-mortarboard-fill me-2"></i>Student Login (View Own Marksheet)</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="login.html?role=teacher" class="btn btn-primary justify-content-between">
+                  <span><i class="bi bi-person-workspace me-2"></i>Teacher Login (Manage Results)</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="login.html#signup" class="btn btn-outline-primary justify-content-between">
+                  <span><i class="bi bi-person-plus me-2"></i>Create New Account</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="login.html#forgot" class="btn btn-outline-secondary justify-content-between">
+                  <span><i class="bi bi-key me-2"></i>Forgot Password</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Teacher Quick Actions -->
+            <div class="teacher-only d-none">
+              <p class="text-muted small mb-3">
+                Quick tools for marks entry, record administration, faculty authorization, and batch reports.
+              </p>
+              <div class="d-grid gap-2">
+                <a href="add-result.html" class="btn btn-primary justify-content-between">
+                  <span><i class="bi bi-plus-circle me-2"></i>Open Mark Entry Form</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="students.html" class="btn btn-outline-primary justify-content-between">
+                  <span><i class="bi bi-table me-2"></i>Manage Student Records</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="analysis.html" class="btn btn-outline-secondary justify-content-between">
+                  <span><i class="bi bi-bar-chart-line me-2"></i>Open Analysis Dashboard</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+                <button type="button" class="btn btn-outline-secondary justify-content-between" onclick="window.resetToSampleData()">
+                  <span><i class="bi bi-arrow-repeat me-2"></i>Load Sample Students (16 Records)</span>
+                  <i class="bi bi-cloud-arrow-down"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary justify-content-between" onclick="window.exportToCSV ? window.exportToCSV() : window.location.href='students.html'">
+                  <span><i class="bi bi-file-earmark-spreadsheet me-2"></i>Export All Records to CSV</span>
+                  <i class="bi bi-download"></i>
+                </button>
+                <button type="button" class="btn btn-outline-dark justify-content-between" id="btnOpenAuthorizeTeachersModal">
+                  <span><i class="bi bi-person-check me-2"></i>Authorize Faculty / Teachers</span>
+                  <i class="bi bi-shield-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Student Quick Actions -->
+            <div class="student-only d-none">
+              <p class="text-muted small mb-3">
+                Access your verified marksheet, performance summary, or switch to the Teacher login portal.
+              </p>
+              <div class="d-grid gap-2">
+                <a href="result.html" class="btn btn-primary justify-content-between">
+                  <span><i class="bi bi-file-earmark-text me-2"></i>View &amp; Print Official Marksheet</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="students.html" class="btn btn-outline-primary justify-content-between">
+                  <span><i class="bi bi-card-list me-2"></i>View My Result Details</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="analysis.html" class="btn btn-outline-secondary justify-content-between">
+                  <span><i class="bi bi-bar-chart-line me-2"></i>View Performance Summary</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+                <button type="button" class="btn btn-outline-dark justify-content-between" onclick="window.redirectToOppositePortal('teacher')">
+                  <span><i class="bi bi-arrow-left-right me-2"></i>Redirect to Teacher Login</span>
+                  <i class="bi bi-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Authorize Teachers Modal (Teacher/Admin Only) -->
+  <div class="modal fade" id="authorizeTeachersModal" tabindex="-1" aria-labelledby="authorizeTeachersModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border shadow-lg" style="border-radius: 12px;">
+        <div class="modal-header border-bottom py-3 px-4">
+          <h5 class="modal-title fw-bold text-dark" id="authorizeTeachersModalLabel">
+            <i class="bi bi-person-check me-2 text-primary"></i>Authorize Faculty Access
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="text-muted small mb-3">
+            Authorize additional faculty members to sign in to the Teacher Portal with full CRUD permissions.
+          </p>
+          <form id="authorizeTeacherForm" class="mb-4">
+            <div class="mb-2">
+              <label for="authTeacherNameInput" class="form-label small fw-bold">Teacher Name</label>
+              <input type="text" class="form-control form-control-sm" id="authTeacherNameInput" placeholder="e.g. Prof. Meera Nair" required />
+            </div>
+            <div class="mb-2">
+              <label for="authTeacherEmailInput" class="form-label small fw-bold">Teacher Email</label>
+              <input type="email" class="form-control form-control-sm" id="authTeacherEmailInput" placeholder="faculty@college.edu" required />
+            </div>
+            <div class="mb-3">
+              <label for="authTeacherDeptInput" class="form-label small fw-bold">Department</label>
+              <input type="text" class="form-control form-control-sm" id="authTeacherDeptInput" value="Computer Science" />
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-sm fw-semibold">
+                <i class="bi bi-plus-circle me-1"></i>Authorize Teacher Email
+              </button>
+            </div>
+          </form>
+
+          <div id="authorizedTeachersListSection">
+            <h6 class="fw-bold small text-uppercase text-muted border-bottom pb-2 mb-2">Authorized Faculty</h6>
+            <div id="authorizedTeachersList" class="small text-muted">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Firebase & Core App Scripts -->
+  <script type="module" src="/src/firebase-service.ts"></script>
+  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/students.js"></script>
+
+  <script type="module">
+    function updateHomeMetrics() {
+      const loggedIn = window.isLoggedIn && window.isLoggedIn();
+      if (!loggedIn) return;
+
+      const students = window.getStudents ? window.getStudents() : [];
+      const total = students.length;
+      let passed = 0;
+      let failed = 0;
+      let highestPct = 0;
+
+      students.forEach(s => {
+        if ((s.result || '').toLowerCase() === 'pass') passed++;
+        else failed++;
+        if ((Number(s.percentage) || 0) > highestPct) highestPct = Number(s.percentage) || 0;
+      });
+
+      const passRate = total > 0 ? ((passed / total) * 100).toFixed(1) : '0';
+
+      const setEl = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setEl('quickStatTotal', total);
+      setEl('quickStatPass', passed);
+      setEl('quickStatFail', failed);
+      setEl('quickStatRate', `${passRate}%`);
+
+      setEl('heroTotalStudents', total);
+      setEl('heroPassedStudents', passed);
+      setEl('heroPassRate', `${passRate}%`);
+      setEl('heroHighestScore', `${highestPct}%`);
+
+      // Update Teacher Batch Progress Bar
+      if (window.isTeacher && window.isTeacher()) {
+        populateHomeBatchClasses(students);
+        updateHomeBatchProgress(students);
+      }
+
+      // Update Student Personal Snapshot
+      if (window.isStudent && window.isStudent()) {
+        const emailLabel = document.getElementById('studentHeroEmailLabel');
+        if (emailLabel && window.getCurrentUserEmail) {
+          emailLabel.textContent = window.getCurrentUserEmail() || 'Verified Student Account';
+        }
+        const own = students[0];
+        if (own) {
+          setEl('studentHeroRoll', own.rollNo || '--');
+          setEl('studentHeroMarks', `${own.totalMarks} / ${own.maxMarks || 500}`);
+          setEl('studentHeroPct', `${own.percentage}% (${own.grade})`);
+          const statusEl = document.getElementById('studentHeroStatus');
+          if (statusEl) {
+            const pass = own.result === 'Pass';
+            statusEl.textContent = pass ? 'PASSED' : 'FAIL / BACKLOG';
+            statusEl.className = `fw-bold ${pass ? 'text-success' : 'text-danger'}`;
+          }
+        } else {
+          setEl('studentHeroRoll', 'Not linked yet');
+          setEl('studentHeroMarks', '--');
+          setEl('studentHeroPct', '--');
+          setEl('studentHeroStatus', 'Pending teacher entry');
+        }
+      }
+    }
+
+    function populateHomeBatchClasses(students) {
+      const classSelect = document.getElementById('homeBatchClassFilter');
+      if (!classSelect) return;
+      const currentVal = classSelect.value || 'all';
+      const classes = Array.from(new Set(students.map(s => s.className).filter(Boolean)));
+      classSelect.innerHTML = `<option value="all">All Classes</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (classes.includes(currentVal)) classSelect.value = currentVal;
+    }
+
+    function updateHomeBatchProgress(allStudentsInput) {
+      const bar = document.getElementById('homeBatchProgressBar');
+      if (!bar) return;
+
+      const allStudents = Array.isArray(allStudentsInput) ? allStudentsInput : (window.getStudents ? window.getStudents() : []);
+      const classVal = document.getElementById('homeBatchClassFilter')?.value || 'all';
+      const semVal = document.getElementById('homeBatchSemesterFilter')?.value || 'all';
+
+      const batchStudents = allStudents.filter(s => {
+        const matchClass = classVal === 'all' || s.className === classVal;
+        const matchSem = semVal === 'all' || s.semester === semVal;
+        return matchClass && matchSem;
+      });
+
+      const stats = window.computeBatchMarksCompletion
+        ? window.computeBatchMarksCompletion(batchStudents)
+        : { totalCount: batchStudents.length, completedCount: batchStudents.length, pendingCount: 0, percentage: batchStudents.length > 0 ? 100 : 0, pendingStudents: [] };
+
+      const setEl = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setEl('homeBatchTotalCount', stats.totalCount);
+      setEl('homeBatchCompleteCount', stats.completedCount);
+      setEl('homeBatchPendingCount', stats.pendingCount);
+
+      bar.style.width = `${stats.percentage}%`;
+      bar.setAttribute('aria-valuenow', String(stats.percentage));
+      bar.className = `progress-bar ${
+        stats.percentage === 100 && stats.totalCount > 0 ? 'bg-success' : stats.percentage >= 50 ? 'bg-primary' : 'bg-warning'
+      }`;
+
+      const badgeEl = document.getElementById('homeBatchProgressBadge');
+      if (badgeEl) {
+        badgeEl.textContent = `${stats.completedCount} / ${stats.totalCount} (${stats.percentage}%)`;
+        badgeEl.className = `fw-bold mono-font ${
+          stats.percentage === 100 && stats.totalCount > 0 ? 'text-success' : stats.percentage >= 50 ? 'text-primary' : 'text-warning'
+        }`;
+      }
+
+      const subtextEl = document.getElementById('homeBatchProgressSubtext');
+      if (subtextEl) {
+        const batchName = `${classVal === 'all' ? 'All Classes' : classVal} · ${semVal === 'all' ? 'All Semesters' : semVal}`;
+        if (stats.totalCount === 0) {
+          subtextEl.textContent = `No students enrolled in ${batchName}.`;
+        } else if (stats.pendingCount === 0) {
+          subtextEl.innerHTML = `<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Batch Complete:</span> All ${stats.totalCount} students in <strong>${batchName}</strong> have marks entered for every subject.`;
+        } else {
+          subtextEl.innerHTML = `<strong>${batchName}:</strong> ${stats.completedCount} completed, <span class="text-warning fw-semibold">${stats.pendingCount} pending</span> subject marks entry.`;
+        }
+      }
+
+      // Actionable pending list
+      const pendingWrapper = document.getElementById('homePendingListWrapper');
+      const pendingList = document.getElementById('homePendingList');
+      if (pendingWrapper && pendingList) {
+        if (stats.pendingStudents && stats.pendingStudents.length > 0) {
+          pendingWrapper.classList.remove('d-none');
+          const preview = stats.pendingStudents.slice(0, 5);
+          pendingList.innerHTML = preview.map(st => `
+            <a href="students.html?edit=${encodeURIComponent(st.id)}" class="btn btn-outline-secondary btn-sm">
+              <span class="mono-font text-primary">${st.rollNo}</span>
+              <span>${st.name}</span>
+              <i class="bi bi-pencil ms-1"></i>
+            </a>
+          `).join('') + (stats.pendingStudents.length > 5 ? `<a href="students.html" class="btn btn-light btn-sm">+${stats.pendingStudents.length - 5} more</a>` : '');
+        } else {
+          pendingWrapper.classList.add('d-none');
+          pendingList.innerHTML = '';
+        }
+      }
+    }
+
+    async function loadAuthorizedTeachersUI() {
+      const listEl = document.getElementById('authorizedTeachersList');
+      if (!listEl || !window.firebaseBridge) return;
+
+      const session = window.firebaseBridge.getAuthSession();
+      if (!session.isBootstrappedAdmin) {
+        listEl.innerHTML = '<div class="text-muted">Only the primary administrator can view the full list, though teachers can authorize new faculty emails above.</div>';
+        return;
+      }
+
+      try {
+        const list = await window.firebaseBridge.listAuthorizedTeachers();
+        if (list.length === 0) {
+          listEl.innerHTML = '<div class="text-muted">No additional faculty authorized yet.</div>';
+          return;
+        }
+        listEl.innerHTML = list.map(t => `
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+              <div class="fw-semibold text-dark">${t.name}</div>
+              <div class="text-muted" style="font-size: 0.78rem;">${t.email}</div>
+            </div>
+            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 btn-remove-auth-teacher" data-id="${t.id}">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('.btn-remove-auth-teacher').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            if (!id) return;
+            await window.firebaseBridge.removeAuthorizedTeacher(id);
+            window.displayAlert('Teacher authorization removed.', 'info');
+            loadAuthorizedTeachersUI();
+          });
+        });
+      } catch (err) {
+        listEl.innerHTML = `<div class="text-danger">${err.message}</div>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateHomeMetrics();
+
+      document.getElementById('homeBatchClassFilter')?.addEventListener('change', () => updateHomeBatchProgress());
+      document.getElementById('homeBatchSemesterFilter')?.addEventListener('change', () => updateHomeBatchProgress());
+
+      document.getElementById('btnOpenAuthorizeTeachersModal')?.addEventListener('click', () => {
+        const modalEl = document.getElementById('authorizeTeachersModal');
+        if (modalEl) {
+          window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+          loadAuthorizedTeachersUI();
+        }
+      });
+
+      document.getElementById('authorizeTeacherForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('authTeacherNameInput').value.trim();
+        const email = document.getElementById('authTeacherEmailInput').value.trim();
+        const dept = document.getElementById('authTeacherDeptInput').value.trim();
+        try {
+          await window.firebaseBridge.authorizeTeacherEmail(email, name, dept);
+          window.displayAlert(`Authorized <strong>${email}</strong> for Teacher Portal access.`, 'success');
+          e.target.reset();
+          loadAuthorizedTeachersUI();
+        } catch (err) {
+          window.displayAlert(err.message || 'Could not authorize teacher.', 'danger');
+        }
+      });
+    });
+
+    window.addEventListener('appReady', updateHomeMetrics);
+    window.addEventListener('studentsUpdated', updateHomeMetrics);
+    window.addEventListener('firebaseAuthChanged', updateHomeMetrics);
+  </script>
+</body>
+</html>
